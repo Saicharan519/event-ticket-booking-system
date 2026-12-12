@@ -41,9 +41,13 @@ describe('Events Module (Integration)', () => {
           eventCode: '  conc-2027-99  ',
           name: 'Rock Night',
           venue: 'Grand Arena',
+          city: 'Mumbai',
+          state: 'Maharashtra',
+          country: 'India',
+          posterUrl: 'https://images.example.com/rock-night.jpg',
           category: 'concert',
           eventDate,
-          price: 75.5,
+          price: 1499.5,
           availableSeats: 120,
         });
 
@@ -52,8 +56,12 @@ describe('Events Module (Integration)', () => {
         eventCode: 'CONC-2027-99',
         name: 'Rock Night',
         venue: 'Grand Arena',
+        city: 'Mumbai',
+        state: 'Maharashtra',
+        country: 'India',
+        posterUrl: 'https://images.example.com/rock-night.jpg',
         category: 'CONCERT',
-        price: '75.50',
+        price: '1499.50',
         availableSeats: 120,
       });
     });
@@ -63,9 +71,11 @@ describe('Events Module (Integration)', () => {
         eventCode: 'EVT-1',
         name: 'Test',
         venue: 'Hall',
+        city: 'Bengaluru',
+        state: 'Karnataka',
         category: 'SPORTS',
         eventDate: futureDate(5).toISOString(),
-        price: 10,
+        price: 500,
         availableSeats: 50,
       };
 
@@ -90,9 +100,11 @@ describe('Events Module (Integration)', () => {
           eventCode: ' dup-01 ',
           name: 'Duplicate Event',
           venue: 'Arena',
+          city: 'Mumbai',
+          state: 'Maharashtra',
           category: 'OTHER',
           eventDate: futureDate(10).toISOString(),
-          price: 25,
+          price: 999,
           availableSeats: 10,
         });
 
@@ -105,9 +117,11 @@ describe('Events Module (Integration)', () => {
         eventCode: 'BAD-01',
         name: 'Bad Event',
         venue: 'Arena',
+        city: 'Mumbai',
+        state: 'Maharashtra',
         category: 'CONCERT',
         eventDate: futureDate(10).toISOString(),
-        price: 20,
+        price: 999,
         availableSeats: 10,
       };
 
@@ -144,6 +158,16 @@ describe('Events Module (Integration)', () => {
             .post('/api/events')
             .set('Authorization', `Bearer ${adminToken}`)
             .send({ ...base, availableSeats: -1 })
+        ).status
+      ).toBe(400);
+
+      // Unsafe non-https posterUrl rejected
+      expect(
+        (
+          await request(app)
+            .post('/api/events')
+            .set('Authorization', `Bearer ${adminToken}`)
+            .send({ ...base, posterUrl: 'javascript:alert(1)' })
         ).status
       ).toBe(400);
     });
@@ -192,33 +216,51 @@ describe('Events Module (Integration)', () => {
         eventCode: 'ROCK-1',
         name: 'Summer Rock Festival',
         venue: 'Grand Arena',
+        city: 'Hyderabad',
+        state: 'Telangana',
         category: EventCategory.CONCERT,
         eventDate: futureDate(15),
-        price: '80.00',
+        price: '1200.00',
+      });
+      await createTestEvent(prisma, {
+        eventCode: 'ROCK-OTHER-CITY',
+        name: 'Summer Rock Festival',
+        venue: 'Grand Arena',
+        city: 'Chennai',
+        state: 'Tamil Nadu',
+        category: EventCategory.CONCERT,
+        eventDate: futureDate(15),
+        price: '1200.00',
       });
       await createTestEvent(prisma, {
         eventCode: 'JAZZ-1',
         name: 'Summer Jazz Night',
         venue: 'Grand Arena',
+        city: 'Hyderabad',
+        state: 'Telangana',
         category: EventCategory.CONCERT,
         eventDate: futureDate(15),
-        price: '150.00',
+        price: '2500.00',
       });
       await createTestEvent(prisma, {
         eventCode: 'PAST-ROCK',
         name: 'Summer Rock Classic',
         venue: 'Grand Arena',
+        city: 'Hyderabad',
+        state: 'Telangana',
         category: EventCategory.CONCERT,
         eventDate: pastDate(2),
-        price: '80.00',
+        price: '1200.00',
       });
       await createTestEvent(prisma, {
         eventCode: 'DEL-ROCK',
         name: 'Summer Rock Deleted',
         venue: 'Grand Arena',
+        city: 'Hyderabad',
+        state: 'Telangana',
         category: EventCategory.CONCERT,
         eventDate: futureDate(15),
-        price: '80.00',
+        price: '1200.00',
         deletedAt: new Date(),
       });
 
@@ -228,9 +270,10 @@ describe('Events Module (Integration)', () => {
         .query({
           name: 'rock',
           venue: 'grand',
+          city: 'hyder',
           category: 'concert',
-          minPrice: '50',
-          maxPrice: '100',
+          minPrice: '500',
+          maxPrice: '1500',
           startDate: futureDate(10).toISOString(),
           endDate: futureDate(20).toISOString(),
         });

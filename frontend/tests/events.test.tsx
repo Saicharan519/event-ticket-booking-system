@@ -3,18 +3,24 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { EventsPage } from '../src/pages/EventsPage';
+import { CityProvider } from '../src/context/CityContext';
+import { formatCurrency } from '../src/utils/format';
 import type { EventItem } from '../src/types';
 
 function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
   const future = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
   return {
     id: 'evt-1',
-    eventCode: 'CONC-2027-01',
+    eventCode: 'CONC-MUM-01',
     name: 'Summer Rock Fest',
-    venue: 'Grand Arena',
+    venue: 'Mahalaxmi Arena',
+    city: 'Mumbai',
+    state: 'Maharashtra',
+    country: 'India',
+    posterUrl: null,
     category: 'CONCERT',
     eventDate: future,
-    price: '75.00',
+    price: '1499.00',
     availableSeats: 20,
     createdAt: future,
     updatedAt: future,
@@ -26,25 +32,27 @@ function renderEventsPage() {
   localStorage.setItem('eventpass_token', 'fake.token');
   return render(
     <MemoryRouter>
-      <EventsPage />
+      <CityProvider>
+        <EventsPage />
+      </CityProvider>
     </MemoryRouter>
   );
 }
 
-describe('EventsPage & Booking Flow', () => {
+describe('EventsPage & Booking Flow (INR & Location)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
   });
 
-  it('displays upcoming events and disables Book button for sold-out and started events', async () => {
+  it('displays upcoming events with location and disables Book button for sold-out and started events', async () => {
     const pastIso = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
       new Response(
         JSON.stringify({
           events: [
-            makeEvent({ id: 'e1', name: 'Open Show', availableSeats: 10 }),
-            makeEvent({ id: 'e2', name: 'Sold Out Show', availableSeats: 0 }),
+            makeEvent({ id: 'e1', name: 'Open Show', availableSeats: 10, city: 'Mumbai' }),
+            makeEvent({ id: 'e2', name: 'Sold Out Show', availableSeats: 0, city: 'Pune' }),
             makeEvent({ id: 'e3', name: 'Started Show', eventDate: pastIso, availableSeats: 5 }),
           ],
         }),
@@ -54,9 +62,10 @@ describe('EventsPage & Booking Flow', () => {
 
     renderEventsPage();
 
-    expect(await screen.findByText('Open Show')).toBeInTheDocument();
+    expect((await screen.findAllByText('Open Show')).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Sold Out Show')).toBeInTheDocument();
     expect(screen.getByText('Started Show')).toBeInTheDocument();
+    expect(screen.getAllByText(/Mumbai, Maharashtra/i).length).toBeGreaterThanOrEqual(1);
 
     const bookBtn = screen.getByRole('button', { name: /^book tickets$/i });
     expect(bookBtn).toBeEnabled();
@@ -64,7 +73,7 @@ describe('EventsPage & Booking Flow', () => {
     expect(screen.getByRole('button', { name: /started/i })).toBeDisabled();
   });
 
-  it('calls /api/events/search with filters and shows empty state when no events match', async () => {
+  it('calls /api/events/search with name, city, and category filters and shows empty state when no events match', async () => {
     const user = userEvent.setup();
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
@@ -82,24 +91,25 @@ describe('EventsPage & Booking Flow', () => {
       );
 
     renderEventsPage();
-    await screen.findByText('Summer Rock Fest');
+    await screen.findAllByText('Summer Rock Fest');
 
     await user.type(screen.getByLabelText(/event name/i), 'jazz');
+    await user.selectOptions(screen.getByLabelText(/city/i), 'Hyderabad');
     await user.selectOptions(screen.getByLabelText(/category/i), 'CONCERT');
-    await user.click(screen.getByRole('button', { name: /search/i }));
+    await user.click(screen.getByRole('button', { name: /^search$/i }));
 
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenLastCalledWith(
-        expect.stringContaining('/events/search?name=jazz&category=CONCERT'),
+        expect.stringContaining('/events/search?name=jazz&city=Hyderabad&category=CONCERT'),
         expect.anything()
       );
     });
     expect(await screen.findByText(/no events match/i)).toBeInTheDocument();
   });
 
-  it('opens Book modal, previews total price, books tickets, and refreshes events', async () => {
+  it('opens Book modal, increments quantity with stepper, previews INR total, and shows Booking Confirmed receipt', async () => {
     const user = userEvent.setup();
-    const event = makeEvent({ price: '25.50', availableSeats: 10 });
+    const event = makeEvent({ price: '500.00', availableSeats: 10 });
 
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(
@@ -112,11 +122,11 @@ describe('EventsPage & Booking Flow', () => {
         new Response(
           JSON.stringify({
             booking: {
-              id: 'b1',
+              id: 'b-confirm-1',
               eventId: event.id,
               ticketCount: 3,
-              unitPriceAtBooking: '25.50',
-              totalPrice: '76.50',
+              unitPriceAtBooking: '500.00',
+              totalPrice: '1500.00',
               status: 'CONFIRMED',
               bookedAt: new Date().toISOString(),
               cancelledAt: null,
@@ -136,15 +146,15 @@ describe('EventsPage & Booking Flow', () => {
     renderEventsPage();
     await user.click(await screen.findByRole('button', { name: /^book tickets$/i }));
 
-    const qtyInput = screen.getByLabelText(/number of tickets/i);
-    await user.clear(qtyInput);
-    await user.type(qtyInput, '3');
+    await user.click(screen.getByRole('button', { name: /increase tickets/i }));
+    await user.click(screen.getByRole('button', { name: /increase tickets/i }));
 
-    expect(screen.getByText(/\$76\.50/)).toBeInTheDocument();
+    expect(screen.getAllByText(formatCurrency(1500)).length).toBeGreaterThanOrEqual(1);
 
     await user.click(screen.getByRole('button', { name: /confirm booking/i }));
 
-    expect(await screen.findByText(/booked 3 ticket/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /booking confirmed/i })).toBeInTheDocument();
+    expect(screen.getByText('b-confirm-1')).toBeInTheDocument();
     expect(await screen.findByText(/7 seats left/i)).toBeInTheDocument();
   });
 });

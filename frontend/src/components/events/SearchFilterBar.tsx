@@ -1,5 +1,5 @@
-import type { FormEvent } from 'react';
-import { EVENT_CATEGORIES, type EventCategory } from '../../types';
+import { useState, type FormEvent } from 'react';
+import { EVENT_CATEGORIES, INDIAN_CITIES, type EventCategory } from '../../types';
 import type { EventSearchParams } from '../../api/events.api';
 import { Button } from '../common/Button';
 
@@ -18,21 +18,23 @@ export function SearchFilterBar({
   onClear,
   loading = false,
 }: SearchFilterBarProps) {
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     onSearch();
   };
 
   const fieldClass =
-    'block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200';
+    'block w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100';
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+      className="mb-6 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm"
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+        <div className="md:col-span-4">
           <label
             htmlFor="filter-name"
             className="mb-1 block text-xs font-medium text-slate-600"
@@ -42,31 +44,36 @@ export function SearchFilterBar({
           <input
             id="filter-name"
             type="text"
-            placeholder="e.g. Rock Fest"
+            placeholder="Search concerts, summits, sports..."
             value={filters.name ?? ''}
             onChange={(e) => onChange({ ...filters, name: e.target.value })}
             className={fieldClass}
           />
         </div>
 
-        <div>
+        <div className="md:col-span-2">
           <label
-            htmlFor="filter-venue"
+            htmlFor="filter-city"
             className="mb-1 block text-xs font-medium text-slate-600"
           >
-            Venue
+            City
           </label>
-          <input
-            id="filter-venue"
-            type="text"
-            placeholder="e.g. Grand Arena"
-            value={filters.venue ?? ''}
-            onChange={(e) => onChange({ ...filters, venue: e.target.value })}
+          <select
+            id="filter-city"
+            value={filters.city ?? ''}
+            onChange={(e) => onChange({ ...filters, city: e.target.value })}
             className={fieldClass}
-          />
+          >
+            <option value="">All cities</option>
+            {INDIAN_CITIES.map((city) => (
+              <option key={city} value={city}>
+                {city}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <div>
+        <div className="md:col-span-2">
           <label
             htmlFor="filter-category"
             className="mb-1 block text-xs font-medium text-slate-600"
@@ -93,19 +100,53 @@ export function SearchFilterBar({
           </select>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="flex items-end gap-2 md:col-span-4">
+          <Button type="submit" loading={loading} className="flex-1">
+            Search
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setShowAdvanced((v) => !v)}
+          >
+            {showAdvanced ? 'Less' : 'Filters'}
+          </Button>
+          <Button type="button" variant="ghost" onClick={onClear}>
+            Clear
+          </Button>
+        </div>
+      </div>
+
+      {showAdvanced && (
+        <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div>
+            <label
+              htmlFor="filter-venue"
+              className="mb-1 block text-xs font-medium text-slate-600"
+            >
+              Venue
+            </label>
+            <input
+              id="filter-venue"
+              type="text"
+              placeholder="e.g. Stadium"
+              value={filters.venue ?? ''}
+              onChange={(e) => onChange({ ...filters, venue: e.target.value })}
+              className={fieldClass}
+            />
+          </div>
           <div>
             <label
               htmlFor="filter-min-price"
               className="mb-1 block text-xs font-medium text-slate-600"
             >
-              Min ($)
+              Min (₹)
             </label>
             <input
               id="filter-min-price"
               type="number"
               min="0"
-              step="0.01"
+              step="1"
               placeholder="0"
               value={filters.minPrice ?? ''}
               onChange={(e) =>
@@ -119,14 +160,14 @@ export function SearchFilterBar({
               htmlFor="filter-max-price"
               className="mb-1 block text-xs font-medium text-slate-600"
             >
-              Max ($)
+              Max (₹)
             </label>
             <input
               id="filter-max-price"
               type="number"
               min="0"
-              step="0.01"
-              placeholder="500"
+              step="1"
+              placeholder="5000"
               value={filters.maxPrice ?? ''}
               onChange={(e) =>
                 onChange({ ...filters, maxPrice: e.target.value })
@@ -134,11 +175,6 @@ export function SearchFilterBar({
               className={fieldClass}
             />
           </div>
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-        <div className="grid w-full grid-cols-1 gap-3 sm:w-auto sm:grid-cols-2">
           <div>
             <label
               htmlFor="filter-start-date"
@@ -174,16 +210,7 @@ export function SearchFilterBar({
             />
           </div>
         </div>
-
-        <div className="flex gap-2">
-          <Button type="button" variant="secondary" onClick={onClear}>
-            Clear
-          </Button>
-          <Button type="submit" loading={loading}>
-            Search
-          </Button>
-        </div>
-      </div>
+      )}
     </form>
   );
 }

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { MyBookingsPage } from '../src/pages/MyBookingsPage';
 import { AdminEventsPage } from '../src/pages/AdminEventsPage';
+import { formatCurrency } from '../src/utils/format';
 import type { BookingItem, EventItem } from '../src/types';
 
 const futureIso = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
@@ -14,16 +15,20 @@ function makeBooking(overrides: Partial<BookingItem> = {}): BookingItem {
     id: 'b-1',
     eventId: 'e-1',
     ticketCount: 2,
-    unitPriceAtBooking: '50.00',
-    totalPrice: '100.00',
+    unitPriceAtBooking: '1000.00',
+    totalPrice: '2000.00',
     status: 'CONFIRMED',
     bookedAt: new Date().toISOString(),
     cancelledAt: null,
     event: {
       id: 'e-1',
-      eventCode: 'CONC-1',
+      eventCode: 'CONC-MUM-1',
       name: 'Rock Live',
       venue: 'Arena',
+      city: 'Mumbai',
+      state: 'Maharashtra',
+      country: 'India',
+      posterUrl: null,
       category: 'CONCERT',
       eventDate: futureIso,
       deletedAt: null,
@@ -35,12 +40,16 @@ function makeBooking(overrides: Partial<BookingItem> = {}): BookingItem {
 function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
   return {
     id: 'e-1',
-    eventCode: 'CONC-1',
+    eventCode: 'CONC-MUM-1',
     name: 'Rock Live',
     venue: 'Arena',
+    city: 'Mumbai',
+    state: 'Maharashtra',
+    country: 'India',
+    posterUrl: null,
     category: 'CONCERT',
     eventDate: futureIso,
-    price: '50.00',
+    price: '1000.00',
     availableSeats: 100,
     createdAt: futureIso,
     updatedAt: futureIso,
@@ -48,33 +57,37 @@ function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
   };
 }
 
-describe('MyBookingsPage', () => {
+describe('MyBookingsPage (INR & Tabs)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     localStorage.setItem('eventpass_token', 'fake.token');
   });
 
-  it('shows historical prices and renders Cancel button only on upcoming CONFIRMED bookings', async () => {
+  it('shows historical INR prices and renders Cancel button only on upcoming CONFIRMED bookings', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
       new Response(
         JSON.stringify({
           bookings: [
-            makeBooking({ id: 'b-upcoming', totalPrice: '100.00', status: 'CONFIRMED' }),
+            makeBooking({ id: 'b-upcoming', totalPrice: '2000.00', status: 'CONFIRMED' }),
             makeBooking({
               id: 'b-cancelled',
-              totalPrice: '40.00',
+              totalPrice: '800.00',
               status: 'CANCELLED',
               cancelledAt: new Date().toISOString(),
             }),
             makeBooking({
               id: 'b-past',
-              totalPrice: '60.00',
+              totalPrice: '1200.00',
               status: 'CONFIRMED',
               event: {
                 id: 'e-2',
                 eventCode: 'PAST-1',
                 name: 'Past Show',
                 venue: 'Old Hall',
+                city: 'Chennai',
+                state: 'Tamil Nadu',
+                country: 'India',
+                posterUrl: null,
                 category: 'THEATRE',
                 eventDate: pastIso,
                 deletedAt: null,
@@ -92,9 +105,9 @@ describe('MyBookingsPage', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText('$100.00')).toBeInTheDocument();
-    expect(screen.getByText('$40.00')).toBeInTheDocument();
-    expect(screen.getByText('$60.00')).toBeInTheDocument();
+    expect(await screen.findByText(formatCurrency(2000))).toBeInTheDocument();
+    expect(screen.getByText(formatCurrency(800))).toBeInTheDocument();
+    expect(screen.getByText(formatCurrency(1200))).toBeInTheDocument();
 
     const cancelButtons = screen.getAllByRole('button', { name: /cancel booking/i });
     expect(cancelButtons).toHaveLength(1);
@@ -147,13 +160,13 @@ describe('MyBookingsPage', () => {
   });
 });
 
-describe('AdminEventsPage', () => {
+describe('AdminEventsPage (Location & Inventory)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     localStorage.setItem('eventpass_token', 'admin.token');
   });
 
-  it('omits availableSeats input in Edit mode and allows Add Seats separately', async () => {
+  it('shows city/state, omits availableSeats in Edit mode, and allows Add Seats separately', async () => {
     const user = userEvent.setup();
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
@@ -165,7 +178,7 @@ describe('AdminEventsPage', () => {
       )
       .mockResolvedValueOnce(
         new Response(
-          JSON.stringify({ event: { id: 'e-1', eventCode: 'CONC-1', availableSeats: 150 } }),
+          JSON.stringify({ event: { id: 'e-1', eventCode: 'CONC-MUM-1', availableSeats: 150 } }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         )
       )
@@ -182,7 +195,8 @@ describe('AdminEventsPage', () => {
       </MemoryRouter>
     );
 
-    await screen.findByText('Rock Live');
+    expect(await screen.findByText('Rock Live')).toBeInTheDocument();
+    expect(screen.getByText('Mumbai, Maharashtra')).toBeInTheDocument();
 
     // Open Edit modal -> availableSeats must NOT exist
     await user.click(screen.getByRole('button', { name: /edit/i }));
@@ -190,11 +204,9 @@ describe('AdminEventsPage', () => {
     expect(screen.queryByLabelText(/available seats/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^cancel$/i }));
 
-    // Open Add Seats modal -> submit 50 seats
+    // Open Add Seats modal -> click +50 quick chip and confirm
     await user.click(screen.getByRole('button', { name: /add seats/i }));
-    const seatsInput = screen.getByLabelText(/seats to add/i);
-    await user.clear(seatsInput);
-    await user.type(seatsInput, '50');
+    await user.click(screen.getByRole('button', { name: '+50' }));
     await user.click(screen.getByRole('button', { name: /confirm add seats/i }));
 
     await waitFor(() => {

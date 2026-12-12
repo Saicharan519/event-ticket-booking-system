@@ -37,7 +37,7 @@ async function main(): Promise<void> {
       where: { email: userEmail },
       update: {},
       create: {
-        name: 'Sample User',
+        name: 'Aarav Sharma',
         email: userEmail,
         passwordHash: userPasswordHash,
         role: Role.USER,
@@ -49,54 +49,101 @@ async function main(): Promise<void> {
   const daysFromNow = (days: number): Date =>
     new Date(now + days * 24 * 60 * 60 * 1000);
 
+  // Fresh, realistic Indian events priced natively in INR (₹)
   const sampleEvents = [
     {
-      eventCode: 'CONC-2027-01',
-      name: 'Midnight Symphony Live',
-      venue: 'Grand Concert Hall',
+      eventCode: 'CONC-MUM-01',
+      name: 'Indie Echoes: Monsoon Tour',
+      venue: 'Mahalaxmi Racecourse Arena',
+      city: 'Mumbai',
+      state: 'Maharashtra',
+      country: 'India',
+      posterUrl: null,
       category: EventCategory.CONCERT,
-      eventDate: daysFromNow(14),
-      price: '79.99',
-      availableSeats: 150,
+      eventDate: daysFromNow(10),
+      price: '1499.00',
+      availableSeats: 240,
     },
     {
-      eventCode: 'CONF-2027-01',
-      name: 'TypeScript Architecture Summit',
-      venue: 'Metro Convention Center',
+      eventCode: 'CONF-BLR-01',
+      name: 'India TypeScript & AI Summit',
+      venue: 'Bangalore International Exhibition Centre',
+      city: 'Bengaluru',
+      state: 'Karnataka',
+      country: 'India',
+      posterUrl: null,
       category: EventCategory.CONFERENCE,
-      eventDate: daysFromNow(28),
-      price: '149.00',
-      availableSeats: 200,
+      eventDate: daysFromNow(18),
+      price: '2999.00',
+      availableSeats: 180,
     },
     {
-      eventCode: 'SPRT-2027-01',
-      name: 'City Championship Finals',
-      venue: 'National Stadium',
+      eventCode: 'SPRT-HYD-01',
+      name: 'Deccan Premier T20 Clash',
+      venue: 'Rajiv Gandhi International Stadium',
+      city: 'Hyderabad',
+      state: 'Telangana',
+      country: 'India',
+      posterUrl: null,
       category: EventCategory.SPORTS,
-      eventDate: daysFromNow(35),
-      price: '55.50',
-      availableSeats: 500,
+      eventDate: daysFromNow(25),
+      price: '799.00',
+      availableSeats: 450,
     },
     {
-      eventCode: 'THTR-2027-01',
-      name: 'Hamlet: Modern Staging',
-      venue: 'Royal Playhouse',
+      eventCode: 'THTR-DEL-01',
+      name: 'Dastangoi: Stories of Old Delhi',
+      venue: 'Kamani Auditorium',
+      city: 'Delhi NCR',
+      state: 'Delhi',
+      country: 'India',
+      posterUrl: null,
       category: EventCategory.THEATRE,
-      eventDate: daysFromNow(21),
-      price: '42.00',
-      availableSeats: 80,
+      eventDate: daysFromNow(14),
+      price: '1199.00',
+      availableSeats: 8,
+    },
+    {
+      eventCode: 'CONC-CHN-01',
+      name: 'Carnatic Fusion Night',
+      venue: 'Music Academy Auditorium',
+      city: 'Chennai',
+      state: 'Tamil Nadu',
+      country: 'India',
+      posterUrl: null,
+      category: EventCategory.CONCERT,
+      eventDate: daysFromNow(30),
+      price: '650.00',
+      availableSeats: 120,
+    },
+    {
+      eventCode: 'OTHR-PUN-01',
+      name: 'Pune Stand-Up Gala (Sold Out)',
+      venue: 'Bal Gandharva Rang Mandir',
+      city: 'Pune',
+      state: 'Maharashtra',
+      country: 'India',
+      posterUrl: null,
+      category: EventCategory.OTHER,
+      eventDate: daysFromNow(12),
+      price: '999.00',
+      availableSeats: 0,
     },
   ];
 
   for (const event of sampleEvents) {
     await prisma.event.upsert({
       where: { eventCode: event.eventCode },
-      update: {},
+      update: {
+        city: event.city,
+        state: event.state,
+        country: event.country,
+      },
       create: event,
     });
   }
 
-  console.log('Seed completed successfully.');
+  console.log('Indian INR seed completed successfully.');
 }
 
 main()

@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { CityProvider } from './context/CityContext';
 import { Navbar } from './components/layout/Navbar';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { AdminRoute } from './components/layout/AdminRoute';
@@ -16,7 +17,7 @@ function RootRedirect() {
 
 export function AppRoutes() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#F6F7FB]">
       <Navbar />
       <Routes>
         <Route path="/" element={<RootRedirect />} />
@@ -41,7 +42,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppRoutes />
+        <CityProvider>
+          <AppRoutes />
+        </CityProvider>
       </AuthProvider>
     </BrowserRouter>
   );

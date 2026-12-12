@@ -11,6 +11,10 @@ interface BookedEventRow {
   event_code: string;
   name: string;
   venue: string;
+  city: string;
+  state: string;
+  country: string;
+  poster_url: string | null;
   category: string;
   event_date: Date;
   price: Prisma.Decimal | string;
@@ -40,7 +44,7 @@ export class BookingService {
           AND available_seats >= ${tickets}
           AND event_date > clock_timestamp()
           AND deleted_at IS NULL
-        RETURNING id, event_code, name, venue, category, event_date, price, available_seats
+        RETURNING id, event_code, name, venue, city, state, country, poster_url, category, event_date, price, available_seats
       `;
 
       if (updatedRows.length === 0) {
@@ -90,6 +94,10 @@ export class BookingService {
           eventCode: eventRow.event_code,
           name: eventRow.name,
           venue: eventRow.venue,
+          city: eventRow.city,
+          state: eventRow.state,
+          country: eventRow.country,
+          posterUrl: eventRow.poster_url,
           category: eventRow.category,
           eventDate: eventRow.event_date.toISOString(),
           availableSeats: eventRow.available_seats,
@@ -109,6 +117,10 @@ export class BookingService {
             eventCode: true,
             name: true,
             venue: true,
+            city: true,
+            state: true,
+            country: true,
+            posterUrl: true,
             category: true,
             eventDate: true,
             deletedAt: true,
@@ -131,6 +143,10 @@ export class BookingService {
         eventCode: b.event.eventCode,
         name: b.event.name,
         venue: b.event.venue,
+        city: b.event.city,
+        state: b.event.state,
+        country: b.event.country,
+        posterUrl: b.event.posterUrl,
         category: b.event.category,
         eventDate: b.event.eventDate.toISOString(),
         deletedAt: b.event.deletedAt ? b.event.deletedAt.toISOString() : null,

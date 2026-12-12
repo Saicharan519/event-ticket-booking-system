@@ -44,6 +44,20 @@ describe('Frontend Auth & Route Protection', () => {
     expect(await screen.findByText(/invalid email or password/i)).toBeInTheDocument();
   });
 
+  it('validates confirm password mismatch on registration', async () => {
+    const user = userEvent.setup();
+    renderAt('/register');
+
+    await user.type(screen.getByLabelText(/full name/i), 'Alice');
+    await user.type(screen.getByLabelText(/^email$/i), 'alice@example.com');
+    await user.type(screen.getByLabelText(/^password$/i), 'StrongPass123!');
+    await user.type(screen.getByLabelText(/confirm password/i), 'Mismatch123!');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(await screen.findByText(/passwords do not match/i)).toBeInTheDocument();
+    expect(localStorage.getItem('eventpass_token')).toBeNull();
+  });
+
   it('registers a user, persists JWT in localStorage, and navigates to /events', async () => {
     const user = userEvent.setup();
     vi.spyOn(globalThis, 'fetch')
@@ -66,8 +80,9 @@ describe('Frontend Auth & Route Protection', () => {
     renderAt('/register');
 
     await user.type(screen.getByLabelText(/full name/i), 'Alice');
-    await user.type(screen.getByLabelText(/email/i), 'alice@example.com');
-    await user.type(screen.getByLabelText(/password/i), 'StrongPass123!');
+    await user.type(screen.getByLabelText(/^email$/i), 'alice@example.com');
+    await user.type(screen.getByLabelText(/^password$/i), 'StrongPass123!');
+    await user.type(screen.getByLabelText(/confirm password/i), 'StrongPass123!');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     await waitFor(() => {

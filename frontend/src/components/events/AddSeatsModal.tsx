@@ -12,6 +12,8 @@ interface AddSeatsModalProps {
   onAdded: (message: string) => void;
 }
 
+const QUICK_ADD_OPTIONS = [25, 50, 100];
+
 export function AddSeatsModal({ event, onClose, onAdded }: AddSeatsModalProps) {
   const [seats, setSeats] = useState('50');
   const [error, setError] = useState<string | null>(null);
@@ -57,17 +59,35 @@ export function AddSeatsModal({ event, onClose, onAdded }: AddSeatsModalProps) {
       <p className="mb-4 text-sm text-slate-600">
         Adding inventory to{' '}
         <span className="font-semibold text-slate-900">{event.name}</span>{' '}
-        (currently {event.availableSeats} seats available).
+        (currently <strong className="text-slate-900">{event.availableSeats}</strong>{' '}
+        seats available).
       </p>
 
       {error && (
         <div
           role="alert"
-          className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+          className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
         >
           {error}
         </div>
       )}
+
+      <div className="mb-3 flex gap-2">
+        {QUICK_ADD_OPTIONS.map((amount) => (
+          <button
+            key={amount}
+            type="button"
+            onClick={() => setSeats(String(amount))}
+            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+              seats === String(amount)
+                ? 'border-rose-500 bg-rose-50 text-rose-700'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            +{amount}
+          </button>
+        ))}
+      </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input

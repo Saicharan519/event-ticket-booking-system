@@ -4,6 +4,7 @@ import { apiRequest } from './client';
 export interface EventSearchParams {
   name?: string;
   venue?: string;
+  city?: string;
   category?: EventCategory | '';
   startDate?: string;
   endDate?: string;
@@ -15,6 +16,10 @@ export interface CreateEventPayload {
   eventCode: string;
   name: string;
   venue: string;
+  city: string;
+  state: string;
+  country: string;
+  posterUrl?: string | null;
   category: EventCategory;
   eventDate: string;
   price: number;
@@ -25,6 +30,10 @@ export interface UpdateEventPayload {
   eventCode?: string;
   name?: string;
   venue?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  posterUrl?: string | null;
   category?: EventCategory;
   eventDate?: string;
   price?: number;
@@ -40,6 +49,7 @@ export function searchEventsApi(
   const qs = new URLSearchParams();
   if (params.name?.trim()) qs.set('name', params.name.trim());
   if (params.venue?.trim()) qs.set('venue', params.venue.trim());
+  if (params.city?.trim()) qs.set('city', params.city.trim());
   if (params.category) qs.set('category', params.category);
   if (params.startDate) {
     qs.set('startDate', new Date(params.startDate).toISOString());

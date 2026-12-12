@@ -1,7 +1,8 @@
 import type { EventItem } from '../../types';
-import { formatCurrency, formatDateTime, isEventPast } from '../../utils/format';
+import { formatCurrency, formatShortDate, isEventPast } from '../../utils/format';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
+import { EventPoster } from '../common/EventPoster';
 
 interface EventCardProps {
   event: EventItem;
@@ -12,6 +13,7 @@ export function EventCard({ event, onBook }: EventCardProps) {
   const soldOut = event.availableSeats === 0;
   const started = isEventPast(event.eventDate);
   const lowSeats = !soldOut && event.availableSeats <= 10;
+  const { day, month, weekday } = formatShortDate(event.eventDate);
 
   const buttonLabel = started
     ? 'Started'
@@ -20,48 +22,82 @@ export function EventCard({ event, onBook }: EventCardProps) {
       : 'Book Tickets';
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
-      <div>
-        <div className="flex items-start justify-between gap-2">
-          <Badge tone="indigo">{event.category}</Badge>
-          <span className="font-mono text-xs text-slate-400">
-            {event.eventCode}
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+      {/* Poster Banner */}
+      <div className="relative aspect-[16/10] w-full overflow-hidden">
+        <EventPoster
+          posterUrl={event.posterUrl}
+          category={event.category}
+          title={event.name}
+          className="transition duration-300 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
+
+        {/* Date tile */}
+        <div className="absolute left-3 top-3 flex flex-col items-center rounded-xl bg-white/95 px-2.5 py-1.5 text-center shadow-sm backdrop-blur-sm">
+          <span className="text-[10px] font-bold tracking-wider text-rose-600">
+            {month}
+          </span>
+          <span className="font-display text-lg font-extrabold leading-none text-slate-900">
+            {day}
+          </span>
+          <span className="mt-0.5 text-[9px] font-medium text-slate-500">
+            {weekday}
           </span>
         </div>
 
-        <h3 className="mt-3 text-lg font-semibold leading-snug text-slate-900">
-          {event.name}
-        </h3>
-
-        <dl className="mt-3 space-y-1.5 text-sm text-slate-600">
-          <div className="flex items-center gap-2">
-            <dt className="sr-only">Venue</dt>
-            <dd className="truncate">{event.venue}</dd>
-          </div>
-          <div className="flex items-center gap-2">
-            <dt className="sr-only">Date</dt>
-            <dd className="text-slate-500">{formatDateTime(event.eventDate)}</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div className="mt-5 border-t border-slate-100 pt-4">
-        <div className="mb-3 flex items-baseline justify-between">
-          <span className="text-xl font-bold text-slate-900">
-            {formatCurrency(event.price)}
+        {/* Category pill */}
+        <div className="absolute right-3 top-3">
+          <span className="rounded-full bg-slate-950/60 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-white backdrop-blur-sm">
+            {event.category}
           </span>
+        </div>
+
+        {/* Seats status overlay */}
+        <div className="absolute bottom-3 left-3">
           <Badge tone={soldOut ? 'rose' : lowSeats ? 'amber' : 'emerald'}>
             {soldOut ? 'Sold out' : `${event.availableSeats} seats left`}
           </Badge>
         </div>
+      </div>
 
-        <Button
-          className="w-full"
-          disabled={soldOut || started}
-          onClick={() => onBook(event)}
-        >
-          {buttonLabel}
-        </Button>
+      {/* Card Body */}
+      <div className="flex flex-1 flex-col justify-between p-4">
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-rose-600">
+              {event.city}, {event.state}
+            </span>
+            <span className="font-mono text-[10px] text-slate-400">
+              {event.eventCode}
+            </span>
+          </div>
+
+          <h3 className="mt-1.5 line-clamp-2 text-base font-bold leading-snug text-slate-900">
+            {event.name}
+          </h3>
+
+          <p className="mt-1 truncate text-xs text-slate-500">{event.venue}</p>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+          <div>
+            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+              Starting from
+            </p>
+            <p className="font-display text-lg font-extrabold tabular-nums text-slate-900">
+              {formatCurrency(event.price)}
+            </p>
+          </div>
+
+          <Button
+            size="sm"
+            disabled={soldOut || started}
+            onClick={() => onBook(event)}
+          >
+            {buttonLabel}
+          </Button>
+        </div>
       </div>
     </article>
   );

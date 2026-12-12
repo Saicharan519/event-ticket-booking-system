@@ -15,6 +15,17 @@ export const EVENT_CATEGORIES: EventCategory[] = [
   'OTHER',
 ];
 
+export const INDIAN_CITIES = [
+  'Mumbai',
+  'Bengaluru',
+  'Delhi NCR',
+  'Hyderabad',
+  'Chennai',
+  'Pune',
+  'Kolkata',
+  'Ahmedabad',
+] as const;
+
 export type BookingStatus = 'CONFIRMED' | 'CANCELLED';
 
 export interface User {
@@ -34,6 +45,10 @@ export interface EventItem {
   eventCode: string;
   name: string;
   venue: string;
+  city: string;
+  state: string;
+  country: string;
+  posterUrl: string | null;
   category: EventCategory;
   eventDate: string;
   price: string;
@@ -56,6 +71,10 @@ export interface BookingItem {
     eventCode: string;
     name: string;
     venue: string;
+    city: string;
+    state: string;
+    country: string;
+    posterUrl?: string | null;
     category: EventCategory;
     eventDate: string;
     deletedAt?: string | null;

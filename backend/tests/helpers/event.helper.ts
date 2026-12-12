@@ -14,6 +14,10 @@ export async function createTestEvent(
     eventCode?: string;
     name?: string;
     venue?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+    posterUrl?: string | null;
     category?: EventCategory;
     eventDate?: Date;
     price?: string | number;
@@ -27,9 +31,13 @@ export async function createTestEvent(
       eventCode: (overrides.eventCode ?? `EVT-${uniqueSuffix}`).trim().toUpperCase(),
       name: overrides.name ?? 'Sample Event',
       venue: overrides.venue ?? 'Main Arena',
+      city: overrides.city ?? 'Mumbai',
+      state: overrides.state ?? 'Maharashtra',
+      country: overrides.country ?? 'India',
+      posterUrl: overrides.posterUrl ?? null,
       category: overrides.category ?? EventCategory.CONCERT,
       eventDate: overrides.eventDate ?? futureDate(10),
-      price: new Prisma.Decimal(overrides.price ?? '50.00'),
+      price: new Prisma.Decimal(overrides.price ?? '999.00'),
       availableSeats: overrides.availableSeats ?? 100,
       deletedAt: overrides.deletedAt ?? null,
     },

@@ -44,6 +44,10 @@ model Event {
   eventCode      String        @unique @map("event_code") @db.VarChar(50)
   name           String        @db.VarChar(200)
   venue          String        @db.VarChar(200)
+  city           String        @db.VarChar(100)
+  state          String        @db.VarChar(100)
+  country        String        @default("India") @db.VarChar(100)
+  posterUrl      String?       @map("poster_url") @db.VarChar(500)
   category       EventCategory
   eventDate      DateTime      @map("event_date") @db.Timestamptz(6)
   price          Decimal       @db.Decimal(10, 2)
@@ -56,6 +60,7 @@ model Event {
 
   @@index([deletedAt, eventDate])
   @@index([category])
+  @@index([city])
   @@index([price])
   @@map("events")
 }

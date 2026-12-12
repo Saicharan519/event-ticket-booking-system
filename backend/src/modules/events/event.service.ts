@@ -12,6 +12,10 @@ export interface EventDto {
   eventCode: string;
   name: string;
   venue: string;
+  city: string;
+  state: string;
+  country: string;
+  posterUrl: string | null;
   category: string;
   eventDate: string;
   price: string;
@@ -26,6 +30,10 @@ export function toEventDto(event: Event): EventDto {
     eventCode: event.eventCode,
     name: event.name,
     venue: event.venue,
+    city: event.city,
+    state: event.state,
+    country: event.country,
+    posterUrl: event.posterUrl,
     category: event.category,
     eventDate: event.eventDate.toISOString(),
     price: event.price.toFixed(2),
@@ -45,6 +53,10 @@ export class EventService {
           eventCode: input.eventCode,
           name: input.name,
           venue: input.venue,
+          city: input.city,
+          state: input.state,
+          country: input.country ?? 'India',
+          posterUrl: input.posterUrl ?? null,
           category: input.category,
           eventDate: input.eventDate,
           price: new Prisma.Decimal(input.price.toFixed(2)),
@@ -92,6 +104,9 @@ export class EventService {
         : {}),
       ...(query.venue
         ? { venue: { contains: query.venue, mode: 'insensitive' } }
+        : {}),
+      ...(query.city
+        ? { city: { contains: query.city, mode: 'insensitive' } }
         : {}),
       ...(query.category ? { category: query.category } : {}),
       ...(query.minPrice !== undefined || query.maxPrice !== undefined
@@ -152,6 +167,10 @@ export class EventService {
             ...(input.eventCode !== undefined ? { eventCode: input.eventCode } : {}),
             ...(input.name !== undefined ? { name: input.name } : {}),
             ...(input.venue !== undefined ? { venue: input.venue } : {}),
+            ...(input.city !== undefined ? { city: input.city } : {}),
+            ...(input.state !== undefined ? { state: input.state } : {}),
+            ...(input.country !== undefined ? { country: input.country } : {}),
+            ...(input.posterUrl !== undefined ? { posterUrl: input.posterUrl } : {}),
             ...(input.category !== undefined ? { category: input.category } : {}),
             ...(input.eventDate !== undefined ? { eventDate: input.eventDate } : {}),
             ...(input.price !== undefined

@@ -3,10 +3,12 @@ import { createEventApi, updateEventApi } from '../../api/events.api';
 import { ApiError } from '../../api/client';
 import {
   EVENT_CATEGORIES,
+  INDIAN_CITIES,
   type EventCategory,
   type EventItem,
 } from '../../types';
 import { Button } from '../common/Button';
+import { EventPoster } from '../common/EventPoster';
 import { Input } from '../common/Input';
 import { Modal } from '../common/Modal';
 
@@ -18,7 +20,9 @@ interface EventFormModalProps {
 }
 
 function toDatetimeLocalValue(iso?: string): string {
-  const date = iso ? new Date(iso) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const date = iso
+    ? new Date(iso)
+    : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
     date.getDate()
@@ -36,6 +40,10 @@ export function EventFormModal({
   const [eventCode, setEventCode] = useState('');
   const [name, setName] = useState('');
   const [venue, setVenue] = useState('');
+  const [city, setCity] = useState('Mumbai');
+  const [stateName, setStateName] = useState('Maharashtra');
+  const [country, setCountry] = useState('India');
+  const [posterUrl, setPosterUrl] = useState('');
   const [category, setCategory] = useState<EventCategory>('CONCERT');
   const [eventDate, setEventDate] = useState('');
   const [price, setPrice] = useState('');
@@ -50,6 +58,10 @@ export function EventFormModal({
       setEventCode(editingEvent.eventCode);
       setName(editingEvent.name);
       setVenue(editingEvent.venue);
+      setCity(editingEvent.city);
+      setStateName(editingEvent.state);
+      setCountry(editingEvent.country);
+      setPosterUrl(editingEvent.posterUrl ?? '');
       setCategory(editingEvent.category);
       setEventDate(toDatetimeLocalValue(editingEvent.eventDate));
       setPrice(editingEvent.price);
@@ -57,9 +69,13 @@ export function EventFormModal({
       setEventCode('');
       setName('');
       setVenue('');
+      setCity('Mumbai');
+      setStateName('Maharashtra');
+      setCountry('India');
+      setPosterUrl('');
       setCategory('CONCERT');
       setEventDate(toDatetimeLocalValue());
-      setPrice('50.00');
+      setPrice('999.00');
       setAvailableSeats('100');
     }
   }, [open, editingEvent]);
@@ -74,6 +90,12 @@ export function EventFormModal({
       return;
     }
 
+    const trimmedPoster = posterUrl.trim();
+    if (trimmedPoster && !trimmedPoster.startsWith('https://')) {
+      setError('Poster URL must start with https:// (or leave blank).');
+      return;
+    }
+
     const isoDate = new Date(eventDate).toISOString();
     setSubmitting(true);
 
@@ -84,6 +106,10 @@ export function EventFormModal({
           eventCode: eventCode.trim().toUpperCase(),
           name: name.trim(),
           venue: venue.trim(),
+          city: city.trim(),
+          state: stateName.trim(),
+          country: country.trim() || 'India',
+          posterUrl: trimmedPoster || null,
           category,
           eventDate: isoDate,
           price: parsedPrice,
@@ -100,6 +126,10 @@ export function EventFormModal({
           eventCode: eventCode.trim().toUpperCase(),
           name: name.trim(),
           venue: venue.trim(),
+          city: city.trim(),
+          state: stateName.trim(),
+          country: country.trim() || 'India',
+          posterUrl: trimmedPoster || null,
           category,
           eventDate: isoDate,
           price: parsedPrice,
@@ -128,19 +158,19 @@ export function EventFormModal({
       {error && (
         <div
           role="alert"
-          className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+          className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
         >
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-3.5">
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+      <form onSubmit={handleSubmit} className="max-h-[75vh] space-y-3.5 overflow-y-auto pr-1">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input
             label="Event code"
             value={eventCode}
             onChange={(e) => setEventCode(e.target.value)}
-            placeholder="CONC-2027-01"
+            placeholder="CONC-MUM-01"
             required
           />
           <div className="space-y-1.5">
@@ -154,7 +184,7 @@ export function EventFormModal({
               id="event-category"
               value={category}
               onChange={(e) => setCategory(e.target.value as EventCategory)}
-              className="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              className="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-sm focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200"
             >
               {EVENT_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -169,7 +199,7 @@ export function EventFormModal({
           label="Event name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Summer Rock Festival"
+          placeholder="Indie Echoes Live"
           required
         />
 
@@ -177,11 +207,43 @@ export function EventFormModal({
           label="Venue"
           value={venue}
           onChange={(e) => setVenue(e.target.value)}
-          placeholder="Grand Arena"
+          placeholder="Mahalaxmi Racecourse Arena"
           required
         />
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <Input
+              label="City"
+              list="indian-cities-list"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              placeholder="Mumbai"
+              required
+            />
+            <datalist id="indian-cities-list">
+              {INDIAN_CITIES.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+          </div>
+          <Input
+            label="State"
+            value={stateName}
+            onChange={(e) => setStateName(e.target.value)}
+            placeholder="Maharashtra"
+            required
+          />
+          <Input
+            label="Country"
+            value={country}
+            onChange={(e) => setCountry(e.target.value)}
+            placeholder="India"
+            required
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input
             label="Date & time"
             type="datetime-local"
@@ -190,7 +252,7 @@ export function EventFormModal({
             required
           />
           <Input
-            label="Ticket price ($)"
+            label="Ticket price (₹)"
             type="number"
             min="0"
             step="0.01"
@@ -198,6 +260,25 @@ export function EventFormModal({
             onChange={(e) => setPrice(e.target.value)}
             required
           />
+        </div>
+
+        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-3">
+          <div className="sm:col-span-2">
+            <Input
+              label="Poster URL (optional)"
+              type="url"
+              value={posterUrl}
+              onChange={(e) => setPosterUrl(e.target.value)}
+              placeholder="https://images.example.com/poster.jpg"
+            />
+          </div>
+          <div className="h-14 overflow-hidden rounded-lg border border-slate-200">
+            <EventPoster
+              posterUrl={posterUrl.trim() || null}
+              category={category}
+              title={name || 'Preview'}
+            />
+          </div>
         </div>
 
         {!isEdit ? (
@@ -211,7 +292,7 @@ export function EventFormModal({
             required
           />
         ) : (
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
+          <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500">
             Seat inventory cannot be overwritten here. Use{' '}
             <strong className="text-slate-700">Add Seats</strong> to increase
             available seats safely. Event date/time cannot be changed once any

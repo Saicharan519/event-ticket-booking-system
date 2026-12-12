@@ -27,6 +27,24 @@ export const eventIdParamSchema = z.object({
   id: z.string().uuid('Invalid event ID format'),
 });
 
+const posterUrlSchema = z
+  .string()
+  .trim()
+  .max(500, 'Poster URL must be at most 500 characters')
+  .refine(
+    (val) => {
+      if (val === '') return true;
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    },
+    'Poster URL must be a valid https:// URL'
+  )
+  .transform((val) => (val === '' ? null : val));
+
 export const createEventSchema = z.object({
   eventCode: z
     .string()
@@ -44,6 +62,23 @@ export const createEventSchema = z.object({
     .trim()
     .min(1, 'Venue is required')
     .max(200, 'Venue must be at most 200 characters'),
+  city: z
+    .string()
+    .trim()
+    .min(1, 'City is required')
+    .max(100, 'City must be at most 100 characters'),
+  state: z
+    .string()
+    .trim()
+    .min(1, 'State is required')
+    .max(100, 'State must be at most 100 characters'),
+  country: z
+    .string()
+    .trim()
+    .min(1, 'Country is required')
+    .max(100, 'Country must be at most 100 characters')
+    .default('India'),
+  posterUrl: posterUrlSchema.nullable().optional(),
   category: eventCategorySchema,
   eventDate: z
     .string()
@@ -79,6 +114,25 @@ export const updateEventSchema = z
       .min(1, 'Venue cannot be empty')
       .max(200, 'Venue must be at most 200 characters')
       .optional(),
+    city: z
+      .string()
+      .trim()
+      .min(1, 'City cannot be empty')
+      .max(100, 'City must be at most 100 characters')
+      .optional(),
+    state: z
+      .string()
+      .trim()
+      .min(1, 'State cannot be empty')
+      .max(100, 'State must be at most 100 characters')
+      .optional(),
+    country: z
+      .string()
+      .trim()
+      .min(1, 'Country cannot be empty')
+      .max(100, 'Country must be at most 100 characters')
+      .optional(),
+    posterUrl: posterUrlSchema.nullable().optional(),
     category: eventCategorySchema.optional(),
     eventDate: z
       .string()
@@ -100,6 +154,7 @@ export const searchEventsQuerySchema = z
   .object({
     name: z.string().trim().min(1).optional(),
     venue: z.string().trim().min(1).optional(),
+    city: z.string().trim().min(1).optional(),
     category: eventCategorySchema.optional(),
     startDate: z
       .string()
