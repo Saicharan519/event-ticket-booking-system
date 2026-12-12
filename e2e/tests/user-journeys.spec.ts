@@ -1,0 +1,172 @@
+import { test, expect } from '@playwright/test';
+
+const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? 'admin@example.com';
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? 'AdminLocalDev123!';
+
+const uniqueId = Date.now().toString(36).toUpperCase();
+const testUserEmail = `e2e.user.${uniqueId.toLowerCase()}@example.com`;
+const testUserPassword = 'StrongE2EPassword123!';
+const testEventCode = `E2E-${uniqueId}`;
+const testEventName = `Playwright Live ${uniqueId}`;
+const soldOutEventCode = `SOLD-${uniqueId}`;
+const soldOutEventName = `Sold Out Show ${uniqueId}`;
+
+test.describe.serial('EventPass Core User Journeys (E2E)', () => {
+  test('1. Admin event creation and management (create, edit, add seats)', async ({
+    page,
+  }) => {
+    await page.goto('/login');
+    await page.getByLabel('Email').fill(ADMIN_EMAIL);
+    await page.getByLabel('Password').fill(ADMIN_PASSWORD);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    await expect(
+      page.getByRole('heading', { name: 'Upcoming Events' })
+    ).toBeVisible();
+
+    await page.getByRole('link', { name: 'Admin' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Manage Events' })
+    ).toBeVisible();
+
+    // Create upcoming bookable event
+    await page.getByRole('button', { name: '+ Create Event' }).click();
+    await page.getByLabel('Event code').fill(testEventCode);
+    await page.getByLabel('Event name').fill(testEventName);
+    await page.getByLabel('Venue').fill('E2E Arena');
+    await page.getByLabel('Ticket price ($)').fill('40.00');
+    await page.getByLabel('Available seats').fill('5');
+    await page.getByRole('button', { name: 'Create event', exact: true }).click();
+
+    await expect(page.getByText(testEventName, { exact: true })).toBeVisible();
+
+    // Edit non-inventory details (confirm availableSeats is absent)
+    const row = page.locator('tr', { hasText: testEventName });
+    await row.getByRole('button', { name: 'Edit' }).click();
+    await expect(page.getByLabel('Available seats')).toHaveCount(0);
+    await page.getByLabel('Venue').fill('E2E Arena Updated');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('E2E Arena Updated')).toBeVisible();
+
+    // Add seats
+    await row.getByRole('button', { name: 'Add Seats' }).click();
+    await page.getByLabel('Seats to add').fill('5');
+    await page.getByRole('button', { name: 'Confirm add seats' }).click();
+    await expect(page.getByText(/Available seats: 10/)).toBeVisible();
+
+    // Create sold-out event (0 seats) for journey #4
+    await page.getByRole('button', { name: '+ Create Event' }).click();
+    await page.getByLabel('Event code').fill(soldOutEventCode);
+    await page.getByLabel('Event name').fill(soldOutEventName);
+    await page.getByLabel('Venue').fill('Sold Out Hall');
+    await page.getByLabel('Ticket price ($)').fill('25.00');
+    await page.getByLabel('Available seats').fill('0');
+    await page.getByRole('button', { name: 'Create event', exact: true }).click();
+    await expect(page.getByText(soldOutEventName, { exact: true })).toBeVisible();
+  });
+
+  test('2. User registration and login', async ({ page }) => {
+    await page.goto('/register');
+    await page.getByLabel('Full name').fill('E2E Tester');
+    await page.getByLabel('Email').fill(testUserEmail);
+    await page.getByLabel('Password').fill(testUserPassword);
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await expect(
+      page.getByRole('heading', { name: 'Upcoming Events' })
+    ).toBeVisible();
+
+    // Log out and log back in
+    await page.getByRole('button', { name: 'Log out' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Welcome back' })
+    ).toBeVisible();
+
+    await page.getByLabel('Email').fill(testUserEmail);
+    await page.getByLabel('Password').fill(testUserPassword);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    await expect(
+      page.getByRole('heading', { name: 'Upcoming Events' })
+    ).toBeVisible();
+  });
+
+  test('3. Event discovery and searching', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByLabel('Email').fill(testUserEmail);
+    await page.getByLabel('Password').fill(testUserPassword);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    await page.getByLabel('Event name').fill(testEventName);
+    await page.getByRole('button', { name: 'Search' }).click();
+
+    await expect(page.getByText(testEventName, { exact: true })).toBeVisible();
+    await expect(page.getByText(soldOutEventName)).toHaveCount(0);
+  });
+
+  test('4. Booking failure when sold out (button disabled)', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByLabel('Email').fill(testUserEmail);
+    await page.getByLabel('Password').fill(testUserPassword);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    const soldOutCard = page.locator('article', { hasText: soldOutEventName });
+    await expect(soldOutCard).toBeVisible();
+    await expect(
+      soldOutCard.getByRole('button', { name: 'Sold Out' })
+    ).toBeDisabled();
+  });
+
+  test('5. Successful ticket booking', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByLabel('Email').fill(testUserEmail);
+    await page.getByLabel('Password').fill(testUserPassword);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    const card = page.locator('article', { hasText: testEventName });
+    await card.getByRole('button', { name: 'Book Tickets' }).click();
+    await page.getByLabel('Number of tickets').fill('2');
+    await expect(page.getByText('$80.00')).toBeVisible();
+    await page.getByRole('button', { name: 'Confirm booking' }).click();
+
+    await expect(page.getByText(/Booked 2 tickets/)).toBeVisible();
+    await expect(card.getByText('8 seats left')).toBeVisible();
+  });
+
+  test('6. Booking cancellation restores seats and cleans up E2E events', async ({
+    page,
+  }) => {
+    await page.goto('/login');
+    await page.getByLabel('Email').fill(testUserEmail);
+    await page.getByLabel('Password').fill(testUserPassword);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    await page.getByRole('link', { name: 'My Bookings' }).click();
+    const bookingCard = page.locator('article', { hasText: testEventName });
+    await expect(bookingCard.getByText('$80.00')).toBeVisible();
+    await bookingCard.getByRole('button', { name: 'Cancel Booking' }).click();
+    await page.getByRole('button', { name: 'Yes, cancel booking' }).click();
+
+    await expect(page.getByText(/Booking cancelled/)).toBeVisible();
+    await expect(bookingCard.getByText('CANCELLED')).toBeVisible();
+
+    // Verify seats restored back to 10 on Events page
+    await page.getByRole('link', { name: 'Events' }).click();
+    const eventCard = page.locator('article', { hasText: testEventName });
+    await expect(eventCard.getByText('10 seats left')).toBeVisible();
+
+    // Admin cleanup: soft-delete the two temporary E2E events
+    await page.getByRole('button', { name: 'Log out' }).click();
+    await page.getByLabel('Email').fill(ADMIN_EMAIL);
+    await page.getByLabel('Password').fill(ADMIN_PASSWORD);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByRole('link', { name: 'Admin' }).click();
+
+    for (const name of [testEventName, soldOutEventName]) {
+      const row = page.locator('tr', { hasText: name });
+      await row.getByRole('button', { name: 'Delete' }).click();
+      await page.getByRole('button', { name: 'Confirm delete' }).click();
+      await expect(page.getByText(`Deleted event "${name}".`)).toBeVisible();
+    }
+  });
+});
