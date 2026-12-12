@@ -31,7 +31,10 @@ export function assertSafeTestDatabaseUrl(
 ): string {
   const nodeEnv = options.nodeEnv ?? process.env.NODE_ENV;
   const testDatabaseUrl = options.testDatabaseUrl ?? process.env.DATABASE_URL_TEST;
-  const devDatabaseUrl = options.devDatabaseUrl ?? process.env.DATABASE_URL;
+  const devDatabaseUrl =
+    options.devDatabaseUrl ??
+    process.env.ORIGINAL_DATABASE_URL ??
+    process.env.DATABASE_URL;
 
   if (nodeEnv !== 'test') {
     throw new Error(
