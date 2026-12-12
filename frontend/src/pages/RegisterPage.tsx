@@ -1,12 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Ticket } from 'lucide-react';
 import { ApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { EASE_MARQUEE } from '../lib/motion';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
 
 export function RegisterPage() {
   const { register } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
@@ -36,6 +41,7 @@ export function RegisterPage() {
     setSubmitting(true);
     try {
       await register(name.trim(), email.trim(), password);
+      showToast('Account created — welcome to EventPass!', 'success');
       navigate('/events');
     } catch (err) {
       setError(
@@ -54,25 +60,32 @@ export function RegisterPage() {
         <img
           src="/posters/theatre.jpg"
           alt="Stage theatre lighting"
-          className="h-full w-full object-cover opacity-80"
+          className="ep-ken-burns h-full w-full object-cover opacity-80"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/25" />
 
         <div className="absolute inset-0 flex flex-col justify-end p-12 text-white">
-          <h2 className="max-w-md text-4xl font-extrabold leading-[1.08] tracking-tight">
+          <h2 className="max-w-md text-4xl font-extrabold leading-[1.06] tracking-tight">
             Book in seconds. Keep every price locked in.
           </h2>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-200">
-            Create an account to reserve seats with real-time inventory
-            protection, transparent ₹ pricing, and cancellation before any show
-            starts.
+            Create an account to reserve seats with real-time availability,
+            transparent ₹ pricing, and cancellation before any show starts.
           </p>
         </div>
       </section>
 
       <div className="flex items-center justify-center bg-canvas px-4 py-12 lg:col-span-6 lg:px-12">
-        <div className="ep-animate-hero w-full max-w-md rounded-xl border border-hairline bg-surface p-8 shadow-sm sm:p-10">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, ease: EASE_MARQUEE }}
+          className="w-full max-w-md rounded-hero border border-hairline bg-surface p-8 shadow-card sm:p-10"
+        >
           <div className="mb-6">
+            <span className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-marquee-soft text-marquee lg:hidden">
+              <Ticket className="h-5 w-5" aria-hidden="true" />
+            </span>
             <h1 className="text-2xl font-extrabold tracking-tight text-ink">
               Create your account
             </h1>
@@ -141,7 +154,7 @@ export function RegisterPage() {
               Sign in
             </Link>
           </p>
-        </div>
+        </motion.div>
       </div>
     </main>
   );

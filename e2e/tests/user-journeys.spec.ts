@@ -136,7 +136,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
     const card = page.locator('article', { hasText: testEventName });
     await card.getByRole('button', { name: 'Book tickets' }).click();
     await page.getByRole('button', { name: 'Increase tickets' }).click();
-    await expect(page.getByText('₹1,500.00').first()).toBeVisible();
+    await expect(page.getByText('₹1,500').first()).toBeVisible();
     await page.getByRole('button', { name: 'Confirm booking' }).click();
 
     await expect(
@@ -156,7 +156,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
 
     await page.getByRole('link', { name: 'My Bookings' }).click();
     const bookingCard = page.locator('article', { hasText: testEventName });
-    await expect(bookingCard.getByText('₹1,500.00')).toBeVisible();
+    await expect(bookingCard.getByText('₹1,500')).toBeVisible();
     await bookingCard.getByRole('button', { name: 'Cancel booking' }).click();
     await page.getByRole('button', { name: 'Yes, cancel booking' }).click();
 

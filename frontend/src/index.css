@@ -5,13 +5,16 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
   }
 
   body {
-    @apply min-h-screen bg-canvas text-ink font-sans;
+    @apply min-h-screen bg-canvas text-ink font-sans antialiased;
   }
 
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     @apply font-display tracking-tight;
   }
 
@@ -20,18 +23,6 @@
   input:focus-visible,
   select:focus-visible {
     @apply outline-none ring-2 ring-marquee/40 ring-offset-2 ring-offset-canvas;
-  }
-}
-
-/* Purposeful motion tokens: snappy, non-blocking, and tactile */
-@keyframes ep-rise-in {
-  from {
-    opacity: 0.85;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -44,23 +35,30 @@
   }
 }
 
-@keyframes ep-fade-in {
+@keyframes ep-ken-burns {
   from {
-    opacity: 0;
+    transform: scale(1);
   }
   to {
-    opacity: 1;
+    transform: scale(1.06);
   }
 }
 
-@keyframes ep-modal-in {
+@keyframes ep-progress-fill {
   from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: scaleX(0);
   }
   to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ep-shine {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(220%) skewX(-18deg);
   }
 }
 
@@ -73,69 +71,78 @@
   }
 }
 
-@keyframes ep-float-y {
-  0%, 100% {
-    transform: translateY(0px);
+@keyframes ep-pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
   }
   50% {
-    transform: translateY(-6px);
+    opacity: 0.45;
+    transform: scale(1.25);
   }
 }
 
-.ep-float-slow {
-  animation: ep-float-y 6s ease-in-out infinite;
+.ep-skeleton {
+  background: linear-gradient(90deg, #eceef3 25%, #f5f7fa 50%, #eceef3 75%);
+  background-size: 200% 100%;
+  animation: ep-shimmer 1.4s ease-in-out infinite;
 }
 
-.ep-float-delayed {
-  animation: ep-float-y 6.5s ease-in-out 0.9s infinite;
+.ep-ken-burns {
+  animation: ep-ken-burns 7s linear both;
 }
 
-.ep-modal-backdrop {
-  animation: ep-fade-in 180ms ease-out both;
+.ep-ken-burns.is-paused {
+  animation-play-state: paused;
 }
 
-.ep-modal-panel {
-  animation: ep-modal-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.ep-progress-fill {
+  transform-origin: left center;
+  animation: ep-progress-fill 5.5s linear forwards;
+}
+
+.ep-progress-fill.is-paused {
+  animation-play-state: paused;
+}
+
+.ep-card-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.ep-card-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.group:hover .ep-card-shine::after {
+  animation: ep-shine 650ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .ep-check-stroke {
   stroke-dasharray: 36;
   stroke-dashoffset: 36;
-  animation: ep-check-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+  animation: ep-check-draw 420ms cubic-bezier(0.16, 1, 0.3, 1) 120ms forwards;
 }
 
-.ep-animate-hero {
-  animation: ep-rise-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.ep-animate-hero-delay-1 {
-  animation: ep-rise-in 320ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
-}
-
-.ep-animate-hero-delay-2 {
-  animation: ep-rise-in 360ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
-}
-
-.ep-reveal {
-  opacity: 1;
-  transform: translateY(0);
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.ep-reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.ep-skeleton {
-  background: linear-gradient(90deg, #eceef2 25%, #f5f6f8 50%, #eceef2 75%);
-  background-size: 200% 100%;
-  animation: ep-shimmer 1.4s ease-in-out infinite;
+.ep-pulse-dot {
+  animation: ep-pulse-dot 1.9s ease-in-out infinite;
 }
 
 @media (min-width: 640px) {
   .ticket-divider {
-    border-left: 2px dashed #e5e7eb;
+    border-left: 2px dashed #e4e7ee;
   }
 }
 
@@ -144,24 +151,15 @@
     scroll-behavior: auto;
   }
 
-  .ep-animate-hero,
-  .ep-animate-hero-delay-1,
-  .ep-animate-hero-delay-2,
-  .ep-modal-backdrop,
-  .ep-modal-panel,
+  .ep-skeleton,
+  .ep-ken-burns,
+  .ep-progress-fill,
+  .ep-card-shine::after,
   .ep-check-stroke,
-  .ep-float-slow,
-  .ep-float-delayed,
-  .ep-skeleton {
+  .ep-pulse-dot {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
     stroke-dashoffset: 0 !important;
-  }
-
-  .ep-reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
   }
 }

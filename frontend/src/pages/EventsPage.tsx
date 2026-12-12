@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   CalendarDays,
-  CheckCircle2,
   Drama,
   MapPin,
   Mic2,
   Music2,
   Sparkles,
+  Tag,
   Trophy,
-  X,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -19,16 +19,20 @@ import {
 } from '../api/events.api';
 import { ApiError } from '../api/client';
 import { useCity } from '../context/CityContext';
-import { useReveal } from '../hooks/useReveal';
+import { useToast } from '../context/ToastContext';
+import { EASE_MARQUEE } from '../lib/motion';
 import { type EventCategory, type EventItem } from '../types';
-import { isEventPast } from '../utils/format';
+import { isEventPast, isThisWeekend } from '../utils/format';
+import { CategoryChip } from '../components/events/CategoryChip';
 import { EventCard } from '../components/events/EventCard';
-import { EventCardSkeleton } from '../components/events/EventCardSkeleton';
+import { EventCardSkeleton } from '../components/common/Skeleton';
 import { FeaturedEventsSlider } from '../components/events/FeaturedEventsSlider';
 import { SearchFilterBar } from '../components/events/SearchFilterBar';
 import { BookTicketModal } from '../components/events/BookTicketModal';
 import { EmptyState } from '../components/common/EmptyState';
 import { Button } from '../components/common/Button';
+
+type QuickFilter = 'all' | 'weekend' | 'under999';
 
 const EMPTY_FILTERS: EventSearchParams = {
   name: '',
@@ -54,17 +58,23 @@ const CATEGORY_TABS: Array<{
   { value: 'OTHER', label: 'More', Icon: Sparkles },
 ];
 
+const QUICK_CHIPS: Array<{ value: QuickFilter; label: string }> = [
+  { value: 'all', label: 'All' },
+  { value: 'weekend', label: 'This Weekend' },
+  { value: 'under999', label: 'Under ₹999' },
+];
+
 function hasActiveFilters(filters: EventSearchParams): boolean {
   return Object.values(filters).some((v) => Boolean(v && v.trim()));
 }
 
 export function EventsPage() {
   const { selectedCity, setSelectedCity } = useCity();
+  const { showToast } = useToast();
   const [searchParams] = useSearchParams();
   const initialCategory = (searchParams.get('category') ?? '') as
     | EventCategory
     | '';
-  const citySectionReveal = useReveal<HTMLElement>();
 
   const [events, setEvents] = useState<EventItem[]>([]);
   const [filters, setFilters] = useState<EventSearchParams>({
@@ -77,12 +87,14 @@ export function EventsPage() {
     city: selectedCity,
     category: initialCategory,
   });
+  const [quickFilter, setQuickFilter] = useState<QuickFilter>('all');
+  const [activeFeaturedId, setActiveFeaturedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
 
   const isFirstCitySync = useRef(true);
+  const debounceTimer = useRef<number | null>(null);
 
   useEffect(() => {
     if (isFirstCitySync.current) {
@@ -116,15 +128,34 @@ export function EventsPage() {
     void loadEvents(appliedFilters);
   }, [appliedFilters, loadEvents]);
 
+  // Debounced search on name typing
+  const handleFilterChange = (next: EventSearchParams) => {
+    const nameChanged = next.name !== filters.name;
+    setFilters(next);
+    if (nameChanged) {
+      if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
+      debounceTimer.current = window.setTimeout(() => {
+        setAppliedFilters(next);
+      }, 300);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
+    };
+  }, []);
+
   const handleSearch = () => {
-    setSuccessMessage(null);
+    if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
     setSelectedCity(filters.city ?? '');
     setAppliedFilters({ ...filters });
   };
 
   const handleClear = () => {
-    setSuccessMessage(null);
+    if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
     setSelectedCity('');
+    setQuickFilter('all');
     setFilters(EMPTY_FILTERS);
     setAppliedFilters(EMPTY_FILTERS);
   };
@@ -144,7 +175,7 @@ export function EventsPage() {
   };
 
   const handleBookSuccess = (message: string) => {
-    setSuccessMessage(message);
+    showToast(message, 'success');
     void loadEvents(appliedFilters);
   };
 
@@ -154,6 +185,27 @@ export function EventsPage() {
     );
     return bookable.length > 0 ? bookable : events;
   }, [events]);
+
+  const visibleEvents = useMemo(() => {
+    let list = events;
+    if (quickFilter === 'weekend') {
+      list = list.filter((e) => isThisWeekend(e.eventDate));
+    } else if (quickFilter === 'under999') {
+      list = list.filter((e) => Number.parseFloat(e.price) <= 999);
+    }
+    if (
+      !hasActiveFilters(appliedFilters) &&
+      quickFilter === 'all' &&
+      activeFeaturedId &&
+      list.length > 1
+    ) {
+      const idx = list.findIndex((e) => e.id === activeFeaturedId);
+      if (idx === 0) {
+        return [...list.slice(1), list[0]];
+      }
+    }
+    return list;
+  }, [events, quickFilter, appliedFilters, activeFeaturedId]);
 
   const cityCounts = useMemo(() => {
     const map = new Map<string, number>();
@@ -165,21 +217,22 @@ export function EventsPage() {
 
   return (
     <div className="pb-16">
-      {/* Section 1: Featured Events Slider */}
-      {loading ? (
+      {/* Section 1: Cinematic Featured Hero Carousel */}
+      {loading && events.length === 0 ? (
         <section className="bg-ink">
-          <div className="mx-auto max-w-[1600px] px-4 pb-14 pt-8 sm:px-8 lg:px-12">
-            <div className="ep-skeleton h-[360px] w-full rounded-2xl opacity-20" />
+          <div className="mx-auto max-w-[1600px] px-4 pb-10 pt-6 sm:px-8 lg:px-12 lg:pb-12 lg:pt-8">
+            <div className="ep-skeleton h-[340px] w-full rounded-hero opacity-20" />
           </div>
         </section>
       ) : featuredSlides.length > 0 ? (
         <FeaturedEventsSlider
           events={featuredSlides}
           onBook={setSelectedEvent}
+          onActiveChange={setActiveFeaturedId}
         />
       ) : (
         <section className="bg-ink text-white">
-          <div className="mx-auto max-w-[1600px] px-4 py-14 sm:px-8 lg:px-12">
+          <div className="mx-auto max-w-[1600px] px-4 py-12 sm:px-8 lg:px-12">
             <h1 className="text-3xl font-extrabold sm:text-4xl">
               Live experiences across India
             </h1>
@@ -191,58 +244,64 @@ export function EventsPage() {
       )}
 
       <main className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-12">
-        {/* Search bar overlapping slider bottom edge */}
-        <div className="-mt-7 mb-8 relative z-20">
+        {/* Sticky glassmorphic Filter Bar */}
+        <div className="sticky top-[72px] z-30 -mt-6 mb-7">
           <SearchFilterBar
             filters={filters}
-            onChange={setFilters}
+            onChange={handleFilterChange}
             onSearch={handleSearch}
             onClear={handleClear}
             loading={loading}
           />
         </div>
 
-        {/* Category discovery strip */}
-        <div className="mb-8 flex items-center gap-2 overflow-x-auto pb-1">
-          {CATEGORY_TABS.map(({ value, label, Icon }) => {
-            const active = (appliedFilters.category ?? '') === value;
-            return (
-              <button
-                key={label}
-                type="button"
-                onClick={() => handleCategoryPick(value)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
-                  active
-                    ? 'bg-ink text-white'
-                    : 'border border-hairline bg-surface text-ink-muted hover:border-slate-300 hover:text-ink'
-                }`}
-              >
-                <Icon className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {successMessage && (
+        {/* Animated Category Chips + Quick Filters */}
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
           <div
-            role="status"
-            className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-medium text-teal-900"
+            role="group"
+            aria-label="Filter by category"
+            className="flex items-center gap-2 overflow-x-auto pb-1"
           >
-            <span className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-status-open" aria-hidden="true" />
-              {successMessage}
-            </span>
-            <button
-              type="button"
-              onClick={() => setSuccessMessage(null)}
-              className="rounded p-0.5 text-teal-700 hover:bg-teal-100"
-              aria-label="Dismiss notification"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            {CATEGORY_TABS.map(({ value, label, Icon }) => (
+              <CategoryChip
+                key={label}
+                label={label}
+                Icon={Icon}
+                active={(appliedFilters.category ?? '') === value}
+                layoutGroupId="ep-category-pill"
+                onClick={() => handleCategoryPick(value)}
+              />
+            ))}
           </div>
-        )}
+
+          <div
+            role="group"
+            aria-label="Quick filters"
+            className="flex items-center gap-1.5"
+          >
+            {QUICK_CHIPS.map(({ value, label }) => {
+              const active = quickFilter === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setQuickFilter(value)}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? 'bg-marquee-soft text-marquee ring-1 ring-marquee/25'
+                      : 'border border-hairline bg-surface text-ink-muted hover:border-slate-300 hover:text-ink'
+                  }`}
+                >
+                  {value === 'under999' && (
+                    <Tag className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {error && (
           <div
@@ -253,7 +312,7 @@ export function EventsPage() {
           </div>
         )}
 
-        {/* Section heading */}
+        {/* Section heading with animated result count */}
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h2 className="text-2xl font-bold text-ink sm:text-[26px]">
@@ -262,75 +321,90 @@ export function EventsPage() {
                 : 'Upcoming events'}
             </h2>
             {!loading && (
-              <p className="mt-0.5 text-sm text-ink-muted">
-                {events.length} {events.length === 1 ? 'event' : 'events'}{' '}
-                available to browse
-              </p>
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={`${visibleEvents.length}-${appliedFilters.city}-${appliedFilters.category}-${quickFilter}`}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2, ease: EASE_MARQUEE }}
+                  className="mt-0.5 text-sm text-ink-muted"
+                >
+                  {visibleEvents.length}{' '}
+                  {visibleEvents.length === 1 ? 'event' : 'events'} available to
+                  browse
+                </motion.p>
+              </AnimatePresence>
             )}
           </div>
         </div>
 
-        {/* Loading skeletons / Empty / Poster Grid */}
+        {/* Loading skeletons / Animated Empty / 1-2-3-4 Poster Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <EventCardSkeleton key={i} />
             ))}
           </div>
-        ) : events.length === 0 ? (
-          <EmptyState
-            title="No events match your criteria"
-            description="Try adjusting your search terms, picking another city, or clearing filters."
-            action={
-              hasActiveFilters(appliedFilters) ? (
-                <Button variant="secondary" onClick={handleClear}>
-                  Clear filters
-                </Button>
-              ) : undefined
-            }
-          />
+        ) : visibleEvents.length === 0 ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.25, ease: EASE_MARQUEE }}
+          >
+            <EmptyState
+              title="No events match your criteria"
+              description="Try adjusting your search terms, picking another city, or clearing filters."
+              action={
+                hasActiveFilters(appliedFilters) || quickFilter !== 'all' ? (
+                  <Button variant="secondary" onClick={handleClear}>
+                    Clear filters
+                  </Button>
+                ) : undefined
+              }
+            />
+          </motion.div>
         ) : (
-          <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {events.map((event) => (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {visibleEvents.map((event, index) => (
               <EventCard
                 key={event.id}
                 event={event}
+                index={index}
                 onBook={setSelectedEvent}
               />
             ))}
           </div>
         )}
 
-        {/* Explore by city (only shown when unfiltered and multiple cities exist) */}
-        {!loading && !hasActiveFilters(appliedFilters) && cityCounts.length > 1 && (
-          <section
-            ref={citySectionReveal.ref}
-            className={`ep-reveal mt-16 border-t border-hairline pt-10 ${
-              citySectionReveal.visible ? 'is-visible' : ''
-            }`}
-          >
-            <h2 className="text-xl font-bold text-ink">Explore by city</h2>
-            <p className="mt-1 text-sm text-ink-muted">
-              Filter live shows happening near you.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              {cityCounts.map(([city, count]) => (
-                <button
-                  key={city}
-                  type="button"
-                  onClick={() => handleCityPick(city)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-hairline bg-surface px-4 py-2.5 text-sm font-medium text-ink transition hover:border-marquee/50 hover:text-marquee"
-                >
-                  <MapPin className="h-3.5 w-3.5 text-marquee" aria-hidden="true" />
-                  <span>{city}</span>
-                  <span className="rounded-full bg-canvas px-2 py-0.5 text-xs text-ink-muted">
-                    {count}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Explore by city */}
+        {!loading &&
+          !hasActiveFilters(appliedFilters) &&
+          quickFilter === 'all' &&
+          cityCounts.length > 1 && (
+            <section className="mt-16 border-t border-hairline pt-10">
+              <h2 className="text-xl font-bold text-ink">Explore by city</h2>
+              <p className="mt-1 text-sm text-ink-muted">
+                Filter live shows happening near you.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                {cityCounts.map(([city, count]) => (
+                  <button
+                    key={city}
+                    type="button"
+                    onClick={() => handleCityPick(city)}
+                    className="inline-flex items-center gap-2 rounded-lg border border-hairline bg-surface px-4 py-2.5 text-sm font-medium text-ink shadow-sm transition hover:border-marquee/40 hover:text-marquee hover:shadow-card"
+                  >
+                    <MapPin className="h-3.5 w-3.5 text-marquee" aria-hidden="true" />
+                    <span>{city}</span>
+                    <span className="rounded-full bg-canvas px-2 py-0.5 text-xs text-ink-muted">
+                      {count}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
       </main>
 
       <BookTicketModal

@@ -275,12 +275,17 @@ export function EventFormModal({
               placeholder="https://images.example.com/poster.jpg"
             />
           </div>
-          <div className="h-14 overflow-hidden rounded-lg border border-hairline">
-            <EventPoster
-              posterUrl={posterUrl.trim() || null}
-              category={category}
-              title={name || 'Preview'}
-            />
+          <div className="space-y-1">
+            <div className="h-20 overflow-hidden rounded-lg border border-hairline">
+              <EventPoster
+                posterUrl={posterUrl.trim() || null}
+                category={category}
+                title={name || 'Preview'}
+              />
+            </div>
+            <p className="text-[11px] text-ink-subtle">
+              Category poster used if blank
+            </p>
           </div>
         </div>
 

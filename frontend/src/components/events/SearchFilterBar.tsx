@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { EVENT_CATEGORIES, INDIAN_CITIES, type EventCategory } from '../../types';
+import { AnimatePresence, motion } from 'framer-motion';
+import { MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
+import { INDIAN_CITIES } from '../../types';
 import type { EventSearchParams } from '../../api/events.api';
+import { EASE_MARQUEE } from '../../lib/motion';
 import { Button } from '../common/Button';
 
 interface SearchFilterBarProps {
@@ -27,17 +29,25 @@ export function SearchFilterBar({
   };
 
   const fieldClass =
-    'block w-full rounded-lg border border-hairline bg-canvas px-3 py-2 text-sm text-ink transition placeholder:text-ink-subtle focus:border-marquee focus:bg-surface';
+    'block w-full rounded-lg border border-hairline bg-canvas px-3 py-2 text-sm text-ink transition placeholder:text-ink-subtle focus:border-marquee focus:bg-surface focus:outline-none focus:ring-2 focus:ring-marquee/20';
+
+  const advancedCount = [
+    filters.venue,
+    filters.minPrice,
+    filters.maxPrice,
+    filters.startDate,
+    filters.endDate,
+  ].filter((v) => Boolean(v && v.trim())).length;
 
   const hasFilters = Object.values(filters).some((v) => Boolean(v && v.trim()));
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-xl border border-hairline bg-surface p-3 shadow-sm sm:p-4"
+      className="rounded-card border border-hairline bg-surface/90 p-3 shadow-glass backdrop-blur-md sm:p-4"
     >
       <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-        <div className="relative md:col-span-5">
+        <div className="relative md:col-span-6">
           <label htmlFor="filter-name" className="sr-only">
             Event name
           </label>
@@ -48,51 +58,31 @@ export function SearchFilterBar({
           <input
             id="filter-name"
             type="text"
-            placeholder="Search events by name..."
+            placeholder="Search concerts, artists, matches, or venues..."
             value={filters.name ?? ''}
             onChange={(e) => onChange({ ...filters, name: e.target.value })}
             className={`${fieldClass} pl-9`}
           />
         </div>
 
-        <div className="md:col-span-2">
+        <div className="relative md:col-span-3">
           <label htmlFor="filter-city" className="sr-only">
             City
           </label>
+          <MapPin
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-marquee"
+            aria-hidden="true"
+          />
           <select
             id="filter-city"
             value={filters.city ?? ''}
             onChange={(e) => onChange({ ...filters, city: e.target.value })}
-            className={fieldClass}
+            className={`${fieldClass} pl-9`}
           >
             <option value="">All cities</option>
             {INDIAN_CITIES.map((city) => (
               <option key={city} value={city}>
                 {city}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="md:col-span-2">
-          <label htmlFor="filter-category" className="sr-only">
-            Category
-          </label>
-          <select
-            id="filter-category"
-            value={filters.category ?? ''}
-            onChange={(e) =>
-              onChange({
-                ...filters,
-                category: e.target.value as EventCategory | '',
-              })
-            }
-            className={fieldClass}
-          >
-            <option value="">All categories</option>
-            {EVENT_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat.charAt(0) + cat.slice(1).toLowerCase()}
               </option>
             ))}
           </select>
@@ -109,7 +99,7 @@ export function SearchFilterBar({
             aria-expanded={showAdvanced}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Filters</span>
+            <span>Filters{advancedCount > 0 ? ` (${advancedCount})` : ''}</span>
           </Button>
           {hasFilters && (
             <Button
@@ -126,100 +116,110 @@ export function SearchFilterBar({
         </div>
       </div>
 
-      {showAdvanced && (
-        <div className="mt-3 grid grid-cols-1 gap-3 border-t border-hairline pt-3 sm:grid-cols-2 lg:grid-cols-5">
-          <div>
-            <label
-              htmlFor="filter-venue"
-              className="mb-1 block text-xs font-medium text-ink-muted"
-            >
-              Venue
-            </label>
-            <input
-              id="filter-venue"
-              type="text"
-              placeholder="Stadium or hall"
-              value={filters.venue ?? ''}
-              onChange={(e) => onChange({ ...filters, venue: e.target.value })}
-              className={fieldClass}
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="filter-min-price"
-              className="mb-1 block text-xs font-medium text-ink-muted"
-            >
-              Min (₹)
-            </label>
-            <input
-              id="filter-min-price"
-              type="number"
-              min="0"
-              step="1"
-              placeholder="0"
-              value={filters.minPrice ?? ''}
-              onChange={(e) =>
-                onChange({ ...filters, minPrice: e.target.value })
-              }
-              className={fieldClass}
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="filter-max-price"
-              className="mb-1 block text-xs font-medium text-ink-muted"
-            >
-              Max (₹)
-            </label>
-            <input
-              id="filter-max-price"
-              type="number"
-              min="0"
-              step="1"
-              placeholder="5000"
-              value={filters.maxPrice ?? ''}
-              onChange={(e) =>
-                onChange({ ...filters, maxPrice: e.target.value })
-              }
-              className={fieldClass}
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="filter-start-date"
-              className="mb-1 block text-xs font-medium text-ink-muted"
-            >
-              From date
-            </label>
-            <input
-              id="filter-start-date"
-              type="datetime-local"
-              value={filters.startDate ?? ''}
-              onChange={(e) =>
-                onChange({ ...filters, startDate: e.target.value })
-              }
-              className={fieldClass}
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="filter-end-date"
-              className="mb-1 block text-xs font-medium text-ink-muted"
-            >
-              To date
-            </label>
-            <input
-              id="filter-end-date"
-              type="datetime-local"
-              value={filters.endDate ?? ''}
-              onChange={(e) =>
-                onChange({ ...filters, endDate: e.target.value })
-              }
-              className={fieldClass}
-            />
-          </div>
-        </div>
-      )}
+      <AnimatePresence initial={false}>
+        {showAdvanced && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.24, ease: EASE_MARQUEE }}
+            className="overflow-hidden"
+          >
+            <div className="mt-3 grid grid-cols-1 gap-3 border-t border-hairline pt-3 sm:grid-cols-2 lg:grid-cols-5">
+              <div>
+                <label
+                  htmlFor="filter-venue"
+                  className="mb-1 block text-xs font-medium text-ink-muted"
+                >
+                  Venue
+                </label>
+                <input
+                  id="filter-venue"
+                  type="text"
+                  placeholder="Stadium or hall"
+                  value={filters.venue ?? ''}
+                  onChange={(e) => onChange({ ...filters, venue: e.target.value })}
+                  className={fieldClass}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="filter-min-price"
+                  className="mb-1 block text-xs font-medium text-ink-muted"
+                >
+                  Min (₹)
+                </label>
+                <input
+                  id="filter-min-price"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  value={filters.minPrice ?? ''}
+                  onChange={(e) =>
+                    onChange({ ...filters, minPrice: e.target.value })
+                  }
+                  className={fieldClass}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="filter-max-price"
+                  className="mb-1 block text-xs font-medium text-ink-muted"
+                >
+                  Max (₹)
+                </label>
+                <input
+                  id="filter-max-price"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="5000"
+                  value={filters.maxPrice ?? ''}
+                  onChange={(e) =>
+                    onChange({ ...filters, maxPrice: e.target.value })
+                  }
+                  className={fieldClass}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="filter-start-date"
+                  className="mb-1 block text-xs font-medium text-ink-muted"
+                >
+                  From date
+                </label>
+                <input
+                  id="filter-start-date"
+                  type="datetime-local"
+                  value={filters.startDate ?? ''}
+                  onChange={(e) =>
+                    onChange({ ...filters, startDate: e.target.value })
+                  }
+                  className={fieldClass}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="filter-end-date"
+                  className="mb-1 block text-xs font-medium text-ink-muted"
+                >
+                  To date
+                </label>
+                <input
+                  id="filter-end-date"
+                  type="datetime-local"
+                  value={filters.endDate ?? ''}
+                  onChange={(e) =>
+                    onChange({ ...filters, endDate: e.target.value })
+                  }
+                  className={fieldClass}
+                />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </form>
   );
 }

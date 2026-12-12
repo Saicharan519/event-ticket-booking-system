@@ -202,8 +202,85 @@ export function AdminEventsPage() {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-hairline bg-surface">
-          <div className="overflow-x-auto">
+        <>
+          {/* Mobile stacked cards */}
+          <div className="space-y-3 md:hidden">
+            {filteredEvents.map((event) => (
+              <article
+                key={event.id}
+                className="rounded-xl border border-hairline bg-surface p-4"
+              >
+                <div className="flex gap-3">
+                  <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg">
+                    <EventPoster
+                      posterUrl={event.posterUrl}
+                      category={event.category}
+                      title={event.name}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-ink">{event.name}</p>
+                    <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-ink-muted">
+                      <MapPin className="h-3 w-3 shrink-0 text-marquee" aria-hidden="true" />
+                      {event.city}, {event.state}
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink-subtle">
+                      {formatDateTime(event.eventDate)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between border-t border-hairline pt-2.5 text-sm">
+                  <span className="font-bold tabular-nums text-ink">
+                    {formatCurrency(event.price)}
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
+                      event.availableSeats === 0
+                        ? 'bg-slate-100 text-status-closed'
+                        : event.availableSeats <= 10
+                          ? 'bg-amber-50 text-status-low'
+                          : 'bg-teal-50 text-status-open'
+                    }`}
+                  >
+                    {event.availableSeats} seats
+                  </span>
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => handleOpenEdit(event)}
+                  >
+                    <Pencil className="h-3 w-3" aria-hidden="true" />
+                    <span>Edit</span>
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setSeatsEvent(event)}
+                  >
+                    <Armchair className="h-3 w-3" aria-hidden="true" />
+                    <span>Add seats</span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-marquee hover:bg-marquee-soft hover:text-marquee"
+                    onClick={() => setDeletingEvent(event)}
+                  >
+                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    <span>Delete</span>
+                  </Button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Desktop management table */}
+          <div className="hidden overflow-hidden rounded-xl border border-hairline bg-surface md:block">
+            <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-hairline text-left text-sm">
               <thead className="bg-canvas text-xs font-semibold text-ink-muted">
                 <tr>
@@ -211,8 +288,8 @@ export function AdminEventsPage() {
                   <th className="px-4 py-3">Location</th>
                   <th className="px-4 py-3">Date &amp; time</th>
                   <th className="px-4 py-3">Price</th>
-                  <th className="px-4 py-3">Seats</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-4 py-3 text-center">Seats</th>
+                  <th className="px-6 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline">
@@ -252,7 +329,7 @@ export function AdminEventsPage() {
                     <td className="whitespace-nowrap px-4 py-3.5 font-semibold tabular-nums text-ink">
                       {formatCurrency(event.price)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-center">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
                           event.availableSeats === 0
@@ -265,7 +342,7 @@ export function AdminEventsPage() {
                         {event.availableSeats}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                    <td className="whitespace-nowrap px-6 py-3.5 text-right">
                       <div className="flex justify-end gap-1.5">
                         <Button
                           variant="secondary"
@@ -300,6 +377,7 @@ export function AdminEventsPage() {
             </table>
           </div>
         </div>
+        </>
       )}
 
       <EventFormModal

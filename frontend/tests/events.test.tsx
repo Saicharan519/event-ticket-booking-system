@@ -88,6 +88,12 @@ describe('EventsPage & Booking Flow (INR & Location)', () => {
           status: 200,
           headers: { 'Content-Type': 'application/json' },
         })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ events: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
       );
 
     renderEventsPage();
@@ -95,7 +101,7 @@ describe('EventsPage & Booking Flow (INR & Location)', () => {
 
     await user.type(screen.getByLabelText(/event name/i), 'jazz');
     await user.selectOptions(screen.getByLabelText(/city/i), 'Hyderabad');
-    await user.selectOptions(screen.getByLabelText(/category/i), 'CONCERT');
+    await user.click(screen.getByRole('button', { name: /^music$/i }));
     await user.click(screen.getByRole('button', { name: /^search$/i }));
 
     await waitFor(() => {

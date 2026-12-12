@@ -1,10 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Calendar, MapPin, Minus, Plus } from 'lucide-react';
 import { bookTicketsApi } from '../../api/bookings.api';
 import { ApiError } from '../../api/client';
 import type { BookingItem, EventItem } from '../../types';
-import { formatCurrency, formatDateTime } from '../../utils/format';
+import {
+  formatCurrency,
+  formatDateTime,
+  stripSoldOutTag,
+} from '../../utils/format';
 import { Button } from '../common/Button';
 import { EventPoster } from '../common/EventPoster';
 import { Modal } from '../common/Modal';
@@ -15,6 +20,15 @@ interface BookTicketModalProps {
   onSuccess: (message: string) => void;
   onConflictRefresh: () => void;
 }
+
+const STAMP_PARTICLES = [
+  { x: -34, y: -24, color: '#E53E4A' },
+  { x: 34, y: -22, color: '#0F766E' },
+  { x: -42, y: 6, color: '#F59E0B' },
+  { x: 42, y: 4, color: '#3B82F6' },
+  { x: -20, y: -34, color: '#0F766E' },
+  { x: 22, y: -32, color: '#E53E4A' },
+];
 
 export function BookTicketModal({
   event,
@@ -37,6 +51,8 @@ export function BookTicketModal({
 
   if (!event) return null;
 
+  const displayTitle = stripSoldOutTag(event.name);
+  const lowSeats = event.availableSeats > 0 && event.availableSeats <= 10;
   const unitPrice = Number.parseFloat(event.price);
   const totalPreview =
     Number.isFinite(tickets) && tickets >= 1 ? unitPrice * tickets : 0;
@@ -70,7 +86,7 @@ export function BookTicketModal({
       onSuccess(
         `Booked ${res.booking.ticketCount} ticket${
           res.booking.ticketCount > 1 ? 's' : ''
-        } for ${event.name} (${formatCurrency(res.booking.totalPrice)}).`
+        } for ${displayTitle} (${formatCurrency(res.booking.totalPrice)}).`
       );
     } catch (err) {
       if (err instanceof ApiError) {
@@ -94,23 +110,40 @@ export function BookTicketModal({
     >
       {confirmedBooking ? (
         <div className="space-y-4">
-          <div className="flex flex-col items-center rounded-xl border border-teal-200 bg-teal-50/70 px-5 py-6 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-status-open text-white">
-              <svg
-                viewBox="0 0 24 24"
-                className="h-6 w-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+          <div className="relative flex flex-col items-center overflow-hidden rounded-xl border border-teal-200 bg-status-open-soft px-5 py-6 text-center">
+            <div className="relative">
+              {STAMP_PARTICLES.map((p, idx) => (
+                <motion.span
+                  key={idx}
+                  initial={{ opacity: 1, x: 0, y: 0, scale: 0 }}
+                  animate={{ opacity: 0, x: p.x, y: p.y, scale: 1.15 }}
+                  transition={{ duration: 0.65, delay: 0.12 }}
+                  className="pointer-events-none absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                  style={{ backgroundColor: p.color }}
+                />
+              ))}
+              <motion.span
+                initial={{ scale: 0.72, rotate: -10 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 20 }}
+                className="flex h-12 w-12 items-center justify-center rounded-full bg-status-open text-white shadow-md"
               >
-                <path className="ep-check-stroke" d="M5 13l4 4L19 7" />
-              </svg>
-            </span>
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-6 w-6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path className="ep-check-stroke" d="M5 13l4 4L19 7" />
+                </svg>
+              </motion.span>
+            </div>
             <h3 className="mt-3 text-lg font-bold text-ink">
-              Seats reserved for {event.name}
+              Seats reserved for {displayTitle}
             </h3>
             <p className="mt-1 text-xs text-ink-muted">
               Booking ID{' '}
@@ -162,12 +195,12 @@ export function BookTicketModal({
               <EventPoster
                 posterUrl={event.posterUrl}
                 category={event.category}
-                title={event.name}
+                title={displayTitle}
               />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
               <p className="truncate font-display text-base font-bold text-ink">
-                {event.name}
+                {displayTitle}
               </p>
               <p className="flex items-center gap-1 truncate text-xs text-ink-muted">
                 <MapPin className="h-3 w-3 shrink-0 text-marquee" aria-hidden="true" />
@@ -181,8 +214,14 @@ export function BookTicketModal({
                 <span className="font-bold tabular-nums text-ink">
                   {formatCurrency(event.price)} per ticket
                 </span>
-                <span className="font-medium text-status-open">
-                  {event.availableSeats} left
+                <span
+                  className={`font-semibold ${
+                    lowSeats ? 'text-status-low' : 'text-status-open'
+                  }`}
+                >
+                  {lowSeats
+                    ? `Only ${event.availableSeats} left`
+                    : `${event.availableSeats} left`}
                 </span>
               </div>
             </div>
@@ -261,13 +300,23 @@ export function BookTicketModal({
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-1">
-              <Button type="button" variant="secondary" onClick={onClose}>
-                Cancel
-              </Button>
-              <Button type="submit" loading={submitting}>
-                Confirm booking
-              </Button>
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <Link
+                to={`/events/${event.id}`}
+                state={{ event }}
+                onClick={onClose}
+                className="text-xs font-semibold text-marquee hover:text-marquee-hover"
+              >
+                Pick seats instead
+              </Link>
+              <div className="flex gap-2">
+                <Button type="button" variant="secondary" onClick={onClose}>
+                  Cancel
+                </Button>
+                <Button type="submit" loading={submitting}>
+                  Confirm booking
+                </Button>
+              </div>
             </div>
           </form>
         </>
