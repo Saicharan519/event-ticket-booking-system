@@ -46,15 +46,22 @@ describe('Frontend Auth & Route Protection', () => {
 
   it('registers a user, persists JWT in localStorage, and navigates to /events', async () => {
     const user = userEvent.setup();
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          token: 'fake.jwt.token',
-          user: { id: 'u1', name: 'Alice', email: 'alice@example.com', role: 'USER' },
-        }),
-        { status: 201, headers: { 'Content-Type': 'application/json' } }
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            token: 'fake.jwt.token',
+            user: { id: 'u1', name: 'Alice', email: 'alice@example.com', role: 'USER' },
+          }),
+          { status: 201, headers: { 'Content-Type': 'application/json' } }
+        )
       )
-    );
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ events: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
 
     renderAt('/register');
 
@@ -66,7 +73,9 @@ describe('Frontend Auth & Route Protection', () => {
     await waitFor(() => {
       expect(localStorage.getItem('eventpass_token')).toBe('fake.jwt.token');
     });
-    expect(await screen.findByText(/upcoming events/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /upcoming events/i })
+    ).toBeInTheDocument();
   });
 
   it('blocks non-admin USER from /admin/events', async () => {
