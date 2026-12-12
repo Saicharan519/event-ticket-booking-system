@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment variables & secrets (NEVER commit)
+.env
+.env.test
+.env.local
+.env.*.local
+
+# Original assessment PDF (keep out of Git)
+Event Ticket Booking System Incubyte Assessment.pdf
+
+# Test & coverage artifacts
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
