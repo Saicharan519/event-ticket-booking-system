@@ -4,6 +4,8 @@ import { authenticate } from '../../middleware/auth.middleware.js';
 import { requireRole } from '../../middleware/role.middleware.js';
 import { validate } from '../../middleware/validate.middleware.js';
 import { eventController } from './event.controller.js';
+import { bookingController } from '../bookings/booking.controller.js';
+import { bookTicketsSchema } from '../bookings/booking.schema.js';
 import {
   addSeatsSchema,
   createEventSchema,
@@ -46,6 +48,13 @@ eventRouter.delete(
   requireRole(Role.ADMIN),
   validate(eventIdParamSchema, 'params'),
   eventController.remove
+);
+
+eventRouter.post(
+  '/:id/book',
+  validate(eventIdParamSchema, 'params'),
+  validate(bookTicketsSchema),
+  bookingController.book
 );
 
 eventRouter.post(
