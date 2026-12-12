@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/error.middleware.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { eventRouter } from './modules/events/event.routes.js';
 
 export function createApp(): Express {
   const app = express();
@@ -22,6 +23,7 @@ export function createApp(): Express {
   });
 
   app.use('/api/auth', authRouter);
+  app.use('/api/events', eventRouter);
 
   app.use(errorHandler);
 

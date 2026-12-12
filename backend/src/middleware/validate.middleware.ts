@@ -1,9 +1,9 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { AnyZodObject } from 'zod';
+import type { ZodTypeAny } from 'zod';
 
 type RequestPart = 'body' | 'query' | 'params';
 
-export function validate(schema: AnyZodObject, part: RequestPart = 'body') {
+export function validate(schema: ZodTypeAny, part: RequestPart = 'body') {
   return (req: Request, _res: Response, next: NextFunction): void => {
     const result = schema.safeParse(req[part]);
     if (!result.success) {
