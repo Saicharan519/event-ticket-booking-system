@@ -1,14 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Armchair,
+  CheckCircle2,
+  MapPin,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+} from 'lucide-react';
 import { deleteEventApi, listEventsApi } from '../api/events.api';
 import { ApiError } from '../api/client';
 import type { EventItem } from '../types';
 import { formatCurrency, formatDateTime } from '../utils/format';
-import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { EmptyState } from '../components/common/EmptyState';
 import { EventPoster } from '../components/common/EventPoster';
 import { Modal } from '../components/common/Modal';
-import { Spinner } from '../components/common/Spinner';
 import { EventFormModal } from '../components/events/EventFormModal';
 import { AddSeatsModal } from '../components/events/AddSeatsModal';
 
@@ -98,43 +105,46 @@ export function AdminEventsPage() {
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <main className="mx-auto max-w-[1600px] px-4 py-10 sm:px-8 lg:px-12">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Manage Events
+          <h1 className="text-3xl font-extrabold tracking-tight text-ink">
+            Manage events
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Create, edit locations &amp; pricing (₹), add seats, and manage
-            upcoming shows.
+          <p className="mt-1 text-sm text-ink-muted">
+            Create upcoming shows, update locations and ₹ pricing, and add
+            seats safely.
           </p>
         </div>
-        <Button onClick={handleOpenCreate}>+ Create Event</Button>
+        <Button onClick={handleOpenCreate}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>Create event</span>
+        </Button>
       </div>
 
-      {/* KPI Strip */}
-      <section className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500">Upcoming Events</p>
-          <p className="mt-1 font-display text-2xl font-extrabold text-slate-900">
+      {/* Compact single-row summary strip */}
+      <section className="mb-6 grid grid-cols-2 divide-x divide-hairline overflow-hidden rounded-xl border border-hairline bg-surface lg:grid-cols-4">
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-ink-muted">Upcoming events</p>
+          <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-ink">
             {stats.total}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500">Available Seats</p>
-          <p className="mt-1 font-display text-2xl font-extrabold text-emerald-700">
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-ink-muted">Available seats</p>
+          <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-status-open">
             {stats.totalSeats.toLocaleString('en-IN')}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500">Sold Out</p>
-          <p className="mt-1 font-display text-2xl font-extrabold text-rose-600">
+        <div className="border-t border-hairline p-4 sm:p-5 lg:border-t-0">
+          <p className="text-xs font-medium text-ink-muted">Sold out</p>
+          <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-marquee">
             {stats.soldOutCount}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500">Cities Covered</p>
-          <p className="mt-1 font-display text-2xl font-extrabold text-indigo-700">
+        <div className="border-t border-hairline p-4 sm:p-5 lg:border-t-0">
+          <p className="text-xs font-medium text-ink-muted">Cities covered</p>
+          <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-ink">
             {stats.citiesCount}
           </p>
         </div>
@@ -143,121 +153,144 @@ export function AdminEventsPage() {
       {successMessage && (
         <div
           role="status"
-          className="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
+          className="mb-5 flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-medium text-teal-900"
         >
-          {successMessage}
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-status-open" aria-hidden="true" />
+          <span>{successMessage}</span>
         </div>
       )}
 
       {error && (
         <div
           role="alert"
-          className="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="mb-5 rounded-xl border border-rose-200 bg-marquee-soft px-4 py-3 text-sm text-marquee"
         >
           {error}
         </div>
       )}
 
-      <div className="mb-4">
+      <div className="relative mb-4 max-w-md">
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
+          aria-hidden="true"
+        />
         <input
           type="search"
           aria-label="Filter events"
-          placeholder="Filter by event name, code, city, or venue..."
+          placeholder="Filter by name, code, city, or venue..."
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
-          className="block w-full max-w-md rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-100"
+          className="block w-full rounded-lg border border-hairline bg-surface py-2 pl-9 pr-3.5 text-sm text-ink placeholder:text-ink-subtle focus:border-marquee"
         />
       </div>
 
       {loading ? (
-        <Spinner label="Loading events..." />
+        <div className="space-y-3 rounded-xl border border-hairline bg-surface p-5">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="ep-skeleton h-12 w-full rounded-lg" />
+          ))}
+        </div>
       ) : filteredEvents.length === 0 ? (
         <EmptyState
           title="No upcoming events"
           description="Create your first event to open ticket bookings."
-          action={<Button onClick={handleOpenCreate}>+ Create Event</Button>}
+          action={
+            <Button onClick={handleOpenCreate}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Create event</span>
+            </Button>
+          }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-hairline bg-surface">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <table className="min-w-full divide-y divide-hairline text-left text-sm">
+              <thead className="bg-canvas text-xs font-semibold text-ink-muted">
                 <tr>
                   <th className="px-4 py-3">Event</th>
                   <th className="px-4 py-3">Location</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Date &amp; Time</th>
+                  <th className="px-4 py-3">Date &amp; time</th>
                   <th className="px-4 py-3">Price</th>
                   <th className="px-4 py-3">Seats</th>
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-hairline">
                 {filteredEvents.map((event) => (
-                  <tr key={event.id} className="hover:bg-slate-50/70">
+                  <tr key={event.id} className="transition hover:bg-canvas/70">
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-14 shrink-0 overflow-hidden rounded-lg">
+                        <div className="h-10 w-14 shrink-0 overflow-hidden rounded-md">
                           <EventPoster
                             posterUrl={event.posterUrl}
                             category={event.category}
                             title={event.name}
                           />
                         </div>
-                        <div>
-                          <p className="font-semibold text-slate-900">
-                            {event.name}
-                          </p>
-                          <p className="font-mono text-[11px] text-slate-400">
-                            {event.eventCode}
+                        <div className="min-w-0">
+                          <p className="font-semibold text-ink">{event.name}</p>
+                          <p className="text-xs text-ink-subtle">
+                            {event.eventCode} ·{' '}
+                            {event.category.charAt(0) +
+                              event.category.slice(1).toLowerCase()}
                           </p>
                         </div>
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
-                      <p className="font-medium text-slate-800">
-                        {event.city}, {event.state}
+                      <p className="flex items-center gap-1 font-medium text-ink">
+                        <MapPin className="h-3 w-3 shrink-0 text-marquee" aria-hidden="true" />
+                        <span>
+                          {event.city}, {event.state}
+                        </span>
                       </p>
-                      <p className="text-xs text-slate-500">{event.venue}</p>
+                      <p className="text-xs text-ink-muted">{event.venue}</p>
                     </td>
-                    <td className="px-4 py-3.5">
-                      <Badge tone="indigo">{event.category}</Badge>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-ink-muted">
                       {formatDateTime(event.eventDate)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 font-semibold tabular-nums text-slate-900">
+                    <td className="whitespace-nowrap px-4 py-3.5 font-semibold tabular-nums text-ink">
                       {formatCurrency(event.price)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5">
-                      <Badge
-                        tone={event.availableSeats === 0 ? 'rose' : 'emerald'}
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
+                          event.availableSeats === 0
+                            ? 'bg-slate-100 text-status-closed'
+                            : event.availableSeats <= 10
+                              ? 'bg-amber-50 text-status-low'
+                              : 'bg-teal-50 text-status-open'
+                        }`}
                       >
                         {event.availableSeats}
-                      </Badge>
+                      </span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 text-right">
-                      <div className="flex justify-end gap-2">
+                      <div className="flex justify-end gap-1.5">
                         <Button
                           variant="secondary"
                           size="sm"
                           onClick={() => handleOpenEdit(event)}
                         >
-                          Edit
+                          <Pencil className="h-3 w-3" aria-hidden="true" />
+                          <span>Edit</span>
                         </Button>
                         <Button
                           variant="secondary"
                           size="sm"
                           onClick={() => setSeatsEvent(event)}
                         >
-                          Add Seats
+                          <Armchair className="h-3 w-3" aria-hidden="true" />
+                          <span>Add seats</span>
                         </Button>
                         <Button
-                          variant="danger"
+                          variant="ghost"
                           size="sm"
+                          className="text-marquee hover:bg-marquee-soft hover:text-marquee"
                           onClick={() => setDeletingEvent(event)}
                         >
-                          Delete
+                          <Trash2 className="h-3 w-3" aria-hidden="true" />
+                          <span>Delete</span>
                         </Button>
                       </div>
                     </td>
@@ -284,18 +317,17 @@ export function AdminEventsPage() {
 
       <Modal
         open={Boolean(deletingEvent)}
-        title="Delete Event"
+        title="Delete event?"
         onClose={() => setDeletingEvent(null)}
       >
         {deletingEvent && (
           <div className="space-y-4">
-            <p className="text-sm text-slate-600">
-              Delete{' '}
-              <span className="font-semibold text-slate-900">
+            <p className="text-sm leading-relaxed text-ink-muted">
+              Remove{' '}
+              <span className="font-semibold text-ink">
                 {deletingEvent.name}
-              </span>
-              ? The event will be hidden from upcoming listings, while existing
-              booking history will be preserved.
+              </span>{' '}
+              from upcoming listings? Existing booking history will be preserved.
             </p>
             <div className="flex justify-end gap-2">
               <Button

@@ -155,6 +155,41 @@ describe('EventsPage & Booking Flow (INR & Location)', () => {
 
     expect(await screen.findByRole('heading', { name: /booking confirmed/i })).toBeInTheDocument();
     expect(screen.getByText('b-confirm-1')).toBeInTheDocument();
-    expect(await screen.findByText(/7 seats left/i)).toBeInTheDocument();
+    expect(await screen.findByText(/only 7 left/i)).toBeInTheDocument();
+  });
+
+  it('cycles featured events in the slider using next and previous controls', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          events: [
+            makeEvent({ id: 'feat-1', name: 'Mumbai Symphony Live', city: 'Mumbai' }),
+            makeEvent({ id: 'feat-2', name: 'Bengaluru Tech Gala', city: 'Bengaluru' }),
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    renderEventsPage();
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mumbai Symphony Live' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('1 / 2')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /next featured event/i }));
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Bengaluru Tech Gala' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /previous featured event/i }));
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Mumbai Symphony Live' })
+    ).toBeInTheDocument();
   });
 });

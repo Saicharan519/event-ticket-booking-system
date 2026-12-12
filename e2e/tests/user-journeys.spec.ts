@@ -21,7 +21,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
     await page.getByRole('button', { name: 'Sign in' }).click();
 
     await expect(
-      page.getByRole('heading', { name: 'Upcoming Events' })
+      page.getByRole('heading', { name: 'Upcoming events' })
     ).toBeVisible();
 
     await page.getByRole('link', { name: 'Admin' }).click();
@@ -30,7 +30,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
     ).toBeVisible();
 
     // Create upcoming bookable event in Hyderabad
-    await page.getByRole('button', { name: '+ Create Event' }).click();
+    await page.getByRole('button', { name: 'Create event' }).first().click();
     await page.getByLabel('Event code').fill(testEventCode);
     await page.getByLabel('Event name').fill(testEventName);
     await page.getByLabel('Venue').fill('Gachibowli Arena');
@@ -39,7 +39,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
     await page.getByLabel('Country').fill('India');
     await page.getByLabel('Ticket price (₹)').fill('750.00');
     await page.getByLabel('Available seats').fill('5');
-    await page.getByRole('button', { name: 'Create event', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Create event' }).click();
 
     await expect(page.getByText(testEventName, { exact: true })).toBeVisible();
 
@@ -49,7 +49,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
     await expect(page.getByLabel('Available seats')).toHaveCount(0);
     await page.getByLabel('Venue').fill('Gachibowli Indoor Stadium');
     await page.getByRole('button', { name: 'Save changes' }).click();
-    await expect(page.getByText('Gachibowli Indoor Stadium')).toBeVisible();
+    await expect(row.getByText('Gachibowli Indoor Stadium')).toBeVisible();
 
     // Add seats
     await row.getByRole('button', { name: 'Add Seats' }).click();
@@ -58,7 +58,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
     await expect(page.getByText(/Available seats: 10/)).toBeVisible();
 
     // Create sold-out event (0 seats) for journey #4
-    await page.getByRole('button', { name: '+ Create Event' }).click();
+    await page.getByRole('button', { name: 'Create event' }).first().click();
     await page.getByLabel('Event code').fill(soldOutEventCode);
     await page.getByLabel('Event name').fill(soldOutEventName);
     await page.getByLabel('Venue').fill('Sold Out Hall');
@@ -66,7 +66,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
     await page.getByLabel('State').fill('Maharashtra');
     await page.getByLabel('Ticket price (₹)').fill('499.00');
     await page.getByLabel('Available seats').fill('0');
-    await page.getByRole('button', { name: 'Create event', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Create event' }).click();
     await expect(page.getByText(soldOutEventName, { exact: true })).toBeVisible();
   });
 
@@ -79,7 +79,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
     await page.getByRole('button', { name: 'Create account' }).click();
 
     await expect(
-      page.getByRole('heading', { name: 'Upcoming Events' })
+      page.getByRole('heading', { name: 'Upcoming events' })
     ).toBeVisible();
 
     await page.getByRole('button', { name: 'Log out' }).click();
@@ -92,7 +92,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
     await page.getByRole('button', { name: 'Sign in' }).click();
 
     await expect(
-      page.getByRole('heading', { name: 'Upcoming Events' })
+      page.getByRole('heading', { name: 'Upcoming events' })
     ).toBeVisible();
   });
 
@@ -106,7 +106,9 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
     await page.getByLabel('City', { exact: true }).selectOption('Hyderabad');
     await page.getByRole('button', { name: 'Search', exact: true }).click();
 
-    await expect(page.getByText(testEventName, { exact: true })).toBeVisible();
+    await expect(
+      page.locator('article', { hasText: testEventName })
+    ).toBeVisible();
     await expect(page.getByText(soldOutEventName)).toHaveCount(0);
   });
 
@@ -119,7 +121,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
     const soldOutCard = page.locator('article', { hasText: soldOutEventName });
     await expect(soldOutCard).toBeVisible();
     await expect(
-      soldOutCard.getByRole('button', { name: 'Sold Out' })
+      soldOutCard.getByRole('button', { name: 'Sold out' })
     ).toBeDisabled();
   });
 
@@ -132,16 +134,16 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
     await page.getByRole('button', { name: 'Sign in' }).click();
 
     const card = page.locator('article', { hasText: testEventName });
-    await card.getByRole('button', { name: 'Book Tickets' }).click();
+    await card.getByRole('button', { name: 'Book tickets' }).click();
     await page.getByRole('button', { name: 'Increase tickets' }).click();
     await expect(page.getByText('₹1,500.00').first()).toBeVisible();
     await page.getByRole('button', { name: 'Confirm booking' }).click();
 
     await expect(
-      page.getByRole('heading', { name: 'Booking Confirmed' })
+      page.getByRole('heading', { name: 'Booking confirmed' })
     ).toBeVisible();
     await page.getByRole('button', { name: 'Done' }).click();
-    await expect(card.getByText('8 seats left')).toBeVisible();
+    await expect(card.getByText('Only 8 left')).toBeVisible();
   });
 
   test('6. Booking cancellation restores seats and cleans up E2E events', async ({
@@ -155,7 +157,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
     await page.getByRole('link', { name: 'My Bookings' }).click();
     const bookingCard = page.locator('article', { hasText: testEventName });
     await expect(bookingCard.getByText('₹1,500.00')).toBeVisible();
-    await bookingCard.getByRole('button', { name: 'Cancel Booking' }).click();
+    await bookingCard.getByRole('button', { name: 'Cancel booking' }).click();
     await page.getByRole('button', { name: 'Yes, cancel booking' }).click();
 
     await expect(page.getByText(/Booking cancelled/)).toBeVisible();
@@ -163,7 +165,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
 
     await page.getByRole('link', { name: 'Events' }).click();
     const eventCard = page.locator('article', { hasText: testEventName });
-    await expect(eventCard.getByText('10 seats left')).toBeVisible();
+    await expect(eventCard.getByText('Only 10 left')).toBeVisible();
 
     // Admin cleanup
     await page.getByRole('button', { name: 'Log out' }).click();

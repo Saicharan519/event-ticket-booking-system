@@ -3,21 +3,165 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply min-h-screen bg-[#F6F7FB] text-slate-900 font-sans;
+    @apply min-h-screen bg-canvas text-ink font-sans;
   }
 
   h1, h2, h3 {
-    @apply font-display;
+    @apply font-display tracking-tight;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    @apply outline-none ring-2 ring-marquee/40 ring-offset-2 ring-offset-canvas;
   }
 }
 
-.ticket-notch {
-  position: relative;
+/* Purposeful motion tokens: snappy, non-blocking, and tactile */
+@keyframes ep-rise-in {
+  from {
+    opacity: 0.85;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ep-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes ep-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ep-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ep-check-draw {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ep-float-y {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.ep-float-slow {
+  animation: ep-float-y 6s ease-in-out infinite;
+}
+
+.ep-float-delayed {
+  animation: ep-float-y 6.5s ease-in-out 0.9s infinite;
+}
+
+.ep-modal-backdrop {
+  animation: ep-fade-in 180ms ease-out both;
+}
+
+.ep-modal-panel {
+  animation: ep-modal-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ep-check-stroke {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: ep-check-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+}
+
+.ep-animate-hero {
+  animation: ep-rise-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ep-animate-hero-delay-1 {
+  animation: ep-rise-in 320ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+
+.ep-animate-hero-delay-2 {
+  animation: ep-rise-in 360ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.ep-reveal {
+  opacity: 1;
+  transform: translateY(0);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ep-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ep-skeleton {
+  background: linear-gradient(90deg, #eceef2 25%, #f5f6f8 50%, #eceef2 75%);
+  background-size: 200% 100%;
+  animation: ep-shimmer 1.4s ease-in-out infinite;
 }
 
 @media (min-width: 640px) {
   .ticket-divider {
-    border-left: 2px dashed #e2e8f0;
+    border-left: 2px dashed #e5e7eb;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ep-animate-hero,
+  .ep-animate-hero-delay-1,
+  .ep-animate-hero-delay-2,
+  .ep-modal-backdrop,
+  .ep-modal-panel,
+  .ep-check-stroke,
+  .ep-float-slow,
+  .ep-float-delayed,
+  .ep-skeleton {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .ep-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

@@ -34,94 +34,82 @@ export function LoginPage() {
   };
 
   return (
-    <main className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 lg:grid-cols-2 lg:px-6">
-      {/* Editorial showcase panel */}
-      <section className="relative hidden overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-rose-950 p-10 text-white shadow-xl lg:flex lg:min-h-[520px] lg:flex-col lg:justify-between">
-        <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-rose-500/20 blur-3xl" />
-        <div className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-indigo-500/25 blur-3xl" />
+    <main className="grid min-h-[calc(100vh-4rem)] grid-cols-1 bg-surface lg:grid-cols-12">
+      {/* Full-height photographic left panel */}
+      <section className="relative hidden overflow-hidden bg-ink lg:col-span-6 lg:block">
+        <img
+          src="/posters/concert.jpg"
+          alt="Live music stage in India"
+          className="h-full w-full object-cover opacity-80"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/25" />
 
-        <div className="relative z-10">
-          <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wider text-rose-200 backdrop-blur-sm">
-            LIVE ACROSS INDIA
-          </span>
-          <h2 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight">
-            Concerts, summits, sports &amp; theatre — all in one pass.
+        <div className="absolute inset-0 flex flex-col justify-end p-12 text-white">
+          <h2 className="max-w-md text-4xl font-extrabold leading-[1.08] tracking-tight">
+            Your seat at the next big night out.
           </h2>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-300">
-            Book verified tickets in INR with real-time seat inventory,
-            locked-in price history, and instant cancellations before showtime.
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-200">
+            Discover concerts, summits, stadium matches, and stage plays across
+            Mumbai, Bengaluru, Hyderabad, Delhi NCR, Chennai, and Pune.
           </p>
-        </div>
-
-        <div className="relative z-10 grid grid-cols-3 gap-3 border-t border-white/10 pt-6 text-center">
-          <div className="rounded-2xl bg-white/5 p-3">
-            <p className="text-lg font-bold text-white">6+</p>
-            <p className="text-xs text-slate-300">Major Cities</p>
-          </div>
-          <div className="rounded-2xl bg-white/5 p-3">
-            <p className="text-lg font-bold text-white">₹ INR</p>
-            <p className="text-xs text-slate-300">Transparent Pricing</p>
-          </div>
-          <div className="rounded-2xl bg-white/5 p-3">
-            <p className="text-lg font-bold text-white">100%</p>
-            <p className="text-xs text-slate-300">Safe Inventory</p>
-          </div>
         </div>
       </section>
 
-      {/* Sign in card */}
-      <div className="mx-auto w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
-        <div className="mb-7">
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-            Welcome back
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
-            Sign in to discover events and manage your bookings.
+      {/* Clean sign-in panel */}
+      <div className="flex items-center justify-center bg-canvas px-4 py-12 lg:col-span-6 lg:px-12">
+        <div className="ep-animate-hero w-full max-w-md rounded-xl border border-hairline bg-surface p-8 shadow-sm sm:p-10">
+          <div className="mb-6">
+            <h1 className="text-2xl font-extrabold tracking-tight text-ink">
+              Welcome back
+            </h1>
+            <p className="mt-1 text-sm text-ink-muted">
+              Sign in to browse events and manage your bookings.
+            </p>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="mb-4 rounded-lg border border-rose-200 bg-marquee-soft px-3.5 py-2.5 text-sm text-marquee"
+            >
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Input
+              label="Email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            <Input
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <Button type="submit" className="w-full" size="lg" loading={submitting}>
+              Sign in
+            </Button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-ink-muted">
+            New to EventPass?{' '}
+            <Link
+              to="/register"
+              className="font-semibold text-marquee hover:text-marquee-hover"
+            >
+              Create an account
+            </Link>
           </p>
         </div>
-
-        {error && (
-          <div
-            role="alert"
-            className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
-          >
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            label="Email"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <Input
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <Button type="submit" className="w-full" size="lg" loading={submitting}>
-            Sign in
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Don&apos;t have an account?{' '}
-          <Link
-            to="/register"
-            className="font-semibold text-rose-600 hover:text-rose-500"
-          >
-            Create one
-          </Link>
-        </p>
       </div>
     </main>
   );

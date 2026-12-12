@@ -21,6 +21,14 @@ describe('Frontend Auth & Route Protection', () => {
     localStorage.clear();
   });
 
+  it('renders public LandingPage at / with calls to action', async () => {
+    renderAt('/');
+    expect(
+      await screen.findByRole('heading', { name: /book india's best/i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /get started free/i })).toBeInTheDocument();
+  });
+
   it('redirects unauthenticated users from /events to /login', async () => {
     renderAt('/events');
     expect(await screen.findByRole('heading', { name: /welcome back/i })).toBeInTheDocument();

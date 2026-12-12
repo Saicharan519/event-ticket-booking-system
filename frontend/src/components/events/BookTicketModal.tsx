@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { Calendar, MapPin, Minus, Plus } from 'lucide-react';
 import { bookTicketsApi } from '../../api/bookings.api';
 import { ApiError } from '../../api/client';
 import type { BookingItem, EventItem } from '../../types';
@@ -88,49 +89,60 @@ export function BookTicketModal({
   return (
     <Modal
       open={Boolean(event)}
-      title={confirmedBooking ? 'Booking Confirmed' : 'Book Tickets'}
+      title={confirmedBooking ? 'Booking confirmed' : 'Book tickets'}
       onClose={onClose}
     >
       {confirmedBooking ? (
         <div className="space-y-4">
-          <div className="flex flex-col items-center rounded-2xl bg-emerald-50 px-5 py-6 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-xl text-white shadow-sm">
-              ✓
+          <div className="flex flex-col items-center rounded-xl border border-teal-200 bg-teal-50/70 px-5 py-6 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-status-open text-white">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-6 w-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path className="ep-check-stroke" d="M5 13l4 4L19 7" />
+              </svg>
             </span>
-            <h3 className="mt-3 text-lg font-bold text-slate-900">
-              You&apos;re going to {event.name}!
+            <h3 className="mt-3 text-lg font-bold text-ink">
+              Seats reserved for {event.name}
             </h3>
-            <p className="mt-1 text-xs text-slate-600">
-              Booking ID:{' '}
-              <span className="font-mono font-medium text-slate-800">
+            <p className="mt-1 text-xs text-ink-muted">
+              Booking ID{' '}
+              <span className="font-mono font-medium text-ink">
                 {confirmedBooking.id}
               </span>
             </p>
           </div>
 
-          <dl className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
-            <div className="flex justify-between">
-              <dt className="text-slate-500">Venue</dt>
-              <dd className="font-medium text-slate-900">
+          <dl className="space-y-2 rounded-xl border border-hairline bg-canvas p-4 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-ink-muted">Venue</dt>
+              <dd className="text-right font-medium text-ink">
                 {event.venue}, {event.city}
               </dd>
             </div>
-            <div className="flex justify-between">
-              <dt className="text-slate-500">Date &amp; time</dt>
-              <dd className="font-medium text-slate-900">
+            <div className="flex justify-between gap-4">
+              <dt className="text-ink-muted">Date and time</dt>
+              <dd className="text-right font-medium text-ink">
                 {formatDateTime(event.eventDate)}
               </dd>
             </div>
-            <div className="flex justify-between">
-              <dt className="text-slate-500">Tickets</dt>
-              <dd className="font-medium text-slate-900">
+            <div className="flex justify-between gap-4">
+              <dt className="text-ink-muted">Tickets</dt>
+              <dd className="font-medium tabular-nums text-ink">
                 {confirmedBooking.ticketCount} ×{' '}
                 {formatCurrency(confirmedBooking.unitPriceAtBooking)}
               </dd>
             </div>
-            <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
+            <div className="flex justify-between border-t border-hairline pt-2.5 text-base font-bold text-ink">
               <dt>Total paid</dt>
-              <dd className="tabular-nums text-rose-600">
+              <dd className="font-display tabular-nums text-marquee">
                 {formatCurrency(confirmedBooking.totalPrice)}
               </dd>
             </div>
@@ -138,34 +150,38 @@ export function BookTicketModal({
 
           <div className="flex justify-end gap-2 pt-1">
             <Link to="/my-bookings" onClick={onClose}>
-              <Button variant="secondary">View My Bookings</Button>
+              <Button variant="secondary">View my bookings</Button>
             </Link>
             <Button onClick={onClose}>Done</Button>
           </div>
         </div>
       ) : (
         <>
-          <div className="mb-4 flex gap-3 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-3">
-            <div className="h-20 w-28 shrink-0 overflow-hidden rounded-xl">
+          <div className="mb-4 flex gap-3 overflow-hidden rounded-xl border border-hairline bg-canvas p-3">
+            <div className="h-20 w-28 shrink-0 overflow-hidden rounded-lg">
               <EventPoster
                 posterUrl={event.posterUrl}
                 category={event.category}
                 title={event.name}
               />
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-bold text-slate-900">{event.name}</p>
-              <p className="truncate text-xs text-slate-600">
-                {event.venue} · {event.city}, {event.state}
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="truncate font-display text-base font-bold text-ink">
+                {event.name}
               </p>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="flex items-center gap-1 truncate text-xs text-ink-muted">
+                <MapPin className="h-3 w-3 shrink-0 text-marquee" aria-hidden="true" />
+                {event.venue}, {event.city}
+              </p>
+              <p className="flex items-center gap-1 text-xs text-ink-muted">
+                <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
                 {formatDateTime(event.eventDate)}
               </p>
-              <div className="mt-1.5 flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-900">
-                  {formatCurrency(event.price)} / ticket
+              <div className="flex items-center justify-between pt-0.5 text-xs">
+                <span className="font-bold tabular-nums text-ink">
+                  {formatCurrency(event.price)} per ticket
                 </span>
-                <span className="font-medium text-emerald-700">
+                <span className="font-medium text-status-open">
                   {event.availableSeats} left
                 </span>
               </div>
@@ -175,7 +191,7 @@ export function BookTicketModal({
           {error && (
             <div
               role="alert"
-              className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+              className="mb-4 rounded-lg border border-rose-200 bg-marquee-soft px-3.5 py-2.5 text-sm text-marquee"
             >
               {error}
             </div>
@@ -185,7 +201,7 @@ export function BookTicketModal({
             <div>
               <label
                 htmlFor="book-ticket-count"
-                className="mb-1.5 block text-sm font-medium text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-ink"
               >
                 Number of tickets
               </label>
@@ -198,7 +214,7 @@ export function BookTicketModal({
                   onClick={() => handleStep(-1)}
                   disabled={tickets <= 1}
                 >
-                  −
+                  <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                 </Button>
                 <input
                   id="book-ticket-count"
@@ -208,7 +224,7 @@ export function BookTicketModal({
                   step={1}
                   value={tickets}
                   onChange={(e) => setTickets(Number(e.target.value))}
-                  className="block w-24 rounded-xl border border-slate-300 px-3 py-2 text-center text-sm font-bold tabular-nums shadow-sm focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200"
+                  className="block w-24 rounded-lg border border-hairline bg-surface px-3 py-2 text-center text-sm font-bold tabular-nums text-ink focus:border-marquee"
                   required
                 />
                 <Button
@@ -219,16 +235,16 @@ export function BookTicketModal({
                   onClick={() => handleStep(1)}
                   disabled={tickets >= event.availableSeats}
                 >
-                  +
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 </Button>
-                <span className="ml-2 text-xs text-slate-500">
-                  Max {event.availableSeats}
+                <span className="ml-2 text-xs text-ink-muted">
+                  Up to {event.availableSeats}
                 </span>
               </div>
             </div>
 
-            <div className="space-y-1.5 rounded-2xl border border-rose-100 bg-rose-50/70 px-4 py-3 text-sm">
-              <div className="flex justify-between text-slate-600">
+            <div className="space-y-1.5 rounded-xl border border-hairline bg-canvas px-4 py-3 text-sm">
+              <div className="flex justify-between text-ink-muted">
                 <span>
                   {formatCurrency(event.price)} × {tickets || 0} ticket
                   {tickets === 1 ? '' : 's'}
@@ -237,11 +253,9 @@ export function BookTicketModal({
                   {formatCurrency(totalPreview)}
                 </span>
               </div>
-              <div className="flex items-center justify-between border-t border-rose-200/70 pt-2">
-                <span className="font-semibold text-slate-900">
-                  Estimated total
-                </span>
-                <span className="font-display text-lg font-extrabold tabular-nums text-rose-700">
+              <div className="flex items-center justify-between border-t border-hairline pt-2">
+                <span className="font-semibold text-ink">Total</span>
+                <span className="font-display text-lg font-extrabold tabular-nums text-ink">
                   {formatCurrency(totalPreview)}
                 </span>
               </div>

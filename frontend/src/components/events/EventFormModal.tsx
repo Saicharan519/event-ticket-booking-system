@@ -101,7 +101,7 @@ export function EventFormModal({
 
     try {
       if (editingEvent) {
-        // Intentionally omits availableSeats on PUT (inventory changes use Add Seats).
+        // Intentionally omits availableSeats on PUT (inventory changes use Add seats).
         await updateEventApi(editingEvent.id, {
           eventCode: eventCode.trim().toUpperCase(),
           name: name.trim(),
@@ -152,19 +152,22 @@ export function EventFormModal({
   return (
     <Modal
       open={open}
-      title={isEdit ? 'Edit Event' : 'Create Event'}
+      title={isEdit ? 'Edit event' : 'Create event'}
       onClose={onClose}
     >
       {error && (
         <div
           role="alert"
-          className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+          className="mb-4 rounded-lg border border-rose-200 bg-marquee-soft px-3.5 py-2.5 text-sm text-marquee"
         >
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="max-h-[75vh] space-y-3.5 overflow-y-auto pr-1">
+      <form
+        onSubmit={handleSubmit}
+        className="max-h-[75vh] space-y-3.5 overflow-y-auto pr-1"
+      >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input
             label="Event code"
@@ -176,7 +179,7 @@ export function EventFormModal({
           <div className="space-y-1.5">
             <label
               htmlFor="event-category"
-              className="block text-sm font-medium text-slate-700"
+              className="block text-sm font-medium text-ink"
             >
               Category
             </label>
@@ -184,11 +187,11 @@ export function EventFormModal({
               id="event-category"
               value={category}
               onChange={(e) => setCategory(e.target.value as EventCategory)}
-              className="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-sm focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200"
+              className="block w-full rounded-lg border border-hairline bg-surface px-3.5 py-2 text-sm text-ink shadow-sm focus:border-marquee"
             >
               {EVENT_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
-                  {cat}
+                  {cat.charAt(0) + cat.slice(1).toLowerCase()}
                 </option>
               ))}
             </select>
@@ -272,7 +275,7 @@ export function EventFormModal({
               placeholder="https://images.example.com/poster.jpg"
             />
           </div>
-          <div className="h-14 overflow-hidden rounded-lg border border-slate-200">
+          <div className="h-14 overflow-hidden rounded-lg border border-hairline">
             <EventPoster
               posterUrl={posterUrl.trim() || null}
               category={category}
@@ -292,11 +295,11 @@ export function EventFormModal({
             required
           />
         ) : (
-          <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500">
+          <p className="rounded-lg border border-hairline bg-canvas px-3 py-2 text-xs text-ink-muted">
             Seat inventory cannot be overwritten here. Use{' '}
-            <strong className="text-slate-700">Add Seats</strong> to increase
-            available seats safely. Event date/time cannot be changed once any
-            booking exists.
+            <strong className="text-ink">Add seats</strong> to increase
+            availability safely. Event date cannot be changed once any booking
+            exists.
           </p>
         )}
 

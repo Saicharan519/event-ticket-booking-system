@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes } from 'react';
+import { Loader2 } from 'lucide-react';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'dark';
 type Size = 'sm' | 'md' | 'lg';
@@ -11,15 +12,15 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    'bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500 shadow-sm shadow-rose-600/20',
+    'bg-marquee text-white hover:bg-marquee-hover focus-visible:ring-marquee/40',
   secondary:
-    'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 focus-visible:ring-slate-400',
+    'bg-surface text-ink border border-hairline hover:bg-slate-50 hover:border-slate-300 focus-visible:ring-slate-300',
   danger:
-    'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500 shadow-sm',
+    'bg-red-700 text-white hover:bg-red-800 focus-visible:ring-red-400',
   ghost:
-    'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-400',
+    'bg-transparent text-ink-muted hover:bg-slate-100 hover:text-ink focus-visible:ring-slate-300',
   dark:
-    'bg-slate-900 text-white hover:bg-slate-800 focus-visible:ring-slate-700 shadow-sm',
+    'bg-ink text-white hover:bg-slate-800 focus-visible:ring-ink/40',
 };
 
 const sizeClasses: Record<Size, string> = {
@@ -40,15 +41,10 @@ export function Button({
   return (
     <button
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition duration-150 ease-out active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       {...props}
     >
-      {loading && (
-        <span
-          className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
-          aria-hidden="true"
-        />
-      )}
+      {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
       {children}
     </button>
   );

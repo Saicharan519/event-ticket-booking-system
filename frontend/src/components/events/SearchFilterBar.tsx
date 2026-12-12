@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { EVENT_CATEGORIES, INDIAN_CITIES, type EventCategory } from '../../types';
 import type { EventSearchParams } from '../../api/events.api';
 import { Button } from '../common/Button';
@@ -26,36 +27,36 @@ export function SearchFilterBar({
   };
 
   const fieldClass =
-    'block w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-100';
+    'block w-full rounded-lg border border-hairline bg-canvas px-3 py-2 text-sm text-ink transition placeholder:text-ink-subtle focus:border-marquee focus:bg-surface';
+
+  const hasFilters = Object.values(filters).some((v) => Boolean(v && v.trim()));
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="mb-6 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm"
+      className="rounded-xl border border-hairline bg-surface p-3 shadow-sm sm:p-4"
     >
       <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-        <div className="md:col-span-4">
-          <label
-            htmlFor="filter-name"
-            className="mb-1 block text-xs font-medium text-slate-600"
-          >
+        <div className="relative md:col-span-5">
+          <label htmlFor="filter-name" className="sr-only">
             Event name
           </label>
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
+            aria-hidden="true"
+          />
           <input
             id="filter-name"
             type="text"
-            placeholder="Search concerts, summits, sports..."
+            placeholder="Search events by name..."
             value={filters.name ?? ''}
             onChange={(e) => onChange({ ...filters, name: e.target.value })}
-            className={fieldClass}
+            className={`${fieldClass} pl-9`}
           />
         </div>
 
         <div className="md:col-span-2">
-          <label
-            htmlFor="filter-city"
-            className="mb-1 block text-xs font-medium text-slate-600"
-          >
+          <label htmlFor="filter-city" className="sr-only">
             City
           </label>
           <select
@@ -74,10 +75,7 @@ export function SearchFilterBar({
         </div>
 
         <div className="md:col-span-2">
-          <label
-            htmlFor="filter-category"
-            className="mb-1 block text-xs font-medium text-slate-600"
-          >
+          <label htmlFor="filter-category" className="sr-only">
             Category
           </label>
           <select
@@ -94,13 +92,13 @@ export function SearchFilterBar({
             <option value="">All categories</option>
             {EVENT_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
-                {cat}
+                {cat.charAt(0) + cat.slice(1).toLowerCase()}
               </option>
             ))}
           </select>
         </div>
 
-        <div className="flex items-end gap-2 md:col-span-4">
+        <div className="flex items-center gap-2 md:col-span-3">
           <Button type="submit" loading={loading} className="flex-1">
             Search
           </Button>
@@ -108,28 +106,39 @@ export function SearchFilterBar({
             type="button"
             variant="secondary"
             onClick={() => setShowAdvanced((v) => !v)}
+            aria-expanded={showAdvanced}
           >
-            {showAdvanced ? 'Less' : 'Filters'}
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Filters</span>
           </Button>
-          <Button type="button" variant="ghost" onClick={onClear}>
-            Clear
-          </Button>
+          {hasFilters && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onClear}
+              aria-label="Clear filters"
+              title="Clear filters"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          )}
         </div>
       </div>
 
       {showAdvanced && (
-        <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-3 grid grid-cols-1 gap-3 border-t border-hairline pt-3 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <label
               htmlFor="filter-venue"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1 block text-xs font-medium text-ink-muted"
             >
               Venue
             </label>
             <input
               id="filter-venue"
               type="text"
-              placeholder="e.g. Stadium"
+              placeholder="Stadium or hall"
               value={filters.venue ?? ''}
               onChange={(e) => onChange({ ...filters, venue: e.target.value })}
               className={fieldClass}
@@ -138,7 +147,7 @@ export function SearchFilterBar({
           <div>
             <label
               htmlFor="filter-min-price"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1 block text-xs font-medium text-ink-muted"
             >
               Min (₹)
             </label>
@@ -158,7 +167,7 @@ export function SearchFilterBar({
           <div>
             <label
               htmlFor="filter-max-price"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1 block text-xs font-medium text-ink-muted"
             >
               Max (₹)
             </label>
@@ -178,7 +187,7 @@ export function SearchFilterBar({
           <div>
             <label
               htmlFor="filter-start-date"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1 block text-xs font-medium text-ink-muted"
             >
               From date
             </label>
@@ -195,7 +204,7 @@ export function SearchFilterBar({
           <div>
             <label
               htmlFor="filter-end-date"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1 block text-xs font-medium text-ink-muted"
             >
               To date
             </label>

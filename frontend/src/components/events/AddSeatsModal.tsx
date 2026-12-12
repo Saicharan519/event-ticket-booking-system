@@ -55,18 +55,18 @@ export function AddSeatsModal({ event, onClose, onAdded }: AddSeatsModalProps) {
   };
 
   return (
-    <Modal open={Boolean(event)} title="Add Seats" onClose={onClose}>
-      <p className="mb-4 text-sm text-slate-600">
+    <Modal open={Boolean(event)} title="Add seats" onClose={onClose}>
+      <p className="mb-4 text-sm text-ink-muted">
         Adding inventory to{' '}
-        <span className="font-semibold text-slate-900">{event.name}</span>{' '}
-        (currently <strong className="text-slate-900">{event.availableSeats}</strong>{' '}
+        <span className="font-semibold text-ink">{event.name}</span> (currently{' '}
+        <strong className="tabular-nums text-ink">{event.availableSeats}</strong>{' '}
         seats available).
       </p>
 
       {error && (
         <div
           role="alert"
-          className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+          className="mb-4 rounded-lg border border-rose-200 bg-marquee-soft px-3.5 py-2.5 text-sm text-marquee"
         >
           {error}
         </div>
@@ -78,10 +78,10 @@ export function AddSeatsModal({ event, onClose, onAdded }: AddSeatsModalProps) {
             key={amount}
             type="button"
             onClick={() => setSeats(String(amount))}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold tabular-nums transition ${
               seats === String(amount)
-                ? 'border-rose-500 bg-rose-50 text-rose-700'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                ? 'border-marquee bg-marquee-soft text-marquee'
+                : 'border-hairline bg-surface text-ink-muted hover:border-slate-300 hover:text-ink'
             }`}
           >
             +{amount}

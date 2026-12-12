@@ -4,16 +4,27 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', '"DM Sans"', 'system-ui', 'sans-serif'],
       },
       colors: {
-        brand: {
-          50: '#fff1f2',
-          100: '#ffe4e6',
-          500: '#f43f5e',
-          600: '#e11d48',
-          700: '#be123c',
+        canvas: '#FAFAFA',
+        surface: '#FFFFFF',
+        ink: {
+          DEFAULT: '#141824',
+          muted: '#525B6E',
+          subtle: '#6B7280',
+        },
+        marquee: {
+          DEFAULT: '#E63946',
+          hover: '#C92A37',
+          soft: '#FDECEE',
+        },
+        hairline: '#E5E7EB',
+        status: {
+          open: '#0F766E',
+          low: '#B45309',
+          closed: '#475569',
         },
       },
     },
