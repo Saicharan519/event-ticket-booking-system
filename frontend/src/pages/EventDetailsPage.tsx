@@ -30,12 +30,12 @@ import { SeatGrid } from '../components/events/SeatGrid';
 import { BookingSummary } from '../components/events/BookingSummary';
 
 const STAMP_PARTICLES = [
-  { x: -38, y: -28, color: '#E53E4A' },
+  { x: -38, y: -28, color: '#D84755' },
   { x: 38, y: -26, color: '#0F766E' },
   { x: -46, y: 4, color: '#F59E0B' },
   { x: 46, y: 6, color: '#3B82F6' },
   { x: -24, y: -38, color: '#0F766E' },
-  { x: 26, y: -36, color: '#E53E4A' },
+  { x: 26, y: -36, color: '#D84755' },
 ];
 
 export function EventDetailsPage() {

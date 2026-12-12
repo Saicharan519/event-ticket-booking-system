@@ -23,7 +23,6 @@ import { EventPoster } from '../common/EventPoster';
 interface FeaturedEventsSliderProps {
   events: EventItem[];
   onBook: (event: EventItem) => void;
-  onActiveChange?: (eventId: string) => void;
 }
 
 const AUTO_INTERVAL_MS = 5500;
@@ -31,17 +30,15 @@ const AUTO_INTERVAL_MS = 5500;
 export function FeaturedEventsSlider({
   events,
   onBook,
-  onActiveChange,
 }: FeaturedEventsSliderProps) {
   const slides = events.slice(0, 5);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [progressKey, setProgressKey] = useState(0);
   const [announcement, setAnnouncement] = useState('');
   const pointerStartX = useRef<number | null>(null);
   const userNavigatedRef = useRef(false);
-  const isPaused = hovered || focused;
+  const isPaused = focused;
 
   useEffect(() => {
     setActiveIndex(0);
@@ -50,13 +47,12 @@ export function FeaturedEventsSlider({
 
   useEffect(() => {
     const active = slides[activeIndex] ?? slides[0];
-    if (active?.id) onActiveChange?.(active.id);
     if (userNavigatedRef.current && active) {
       setAnnouncement(
         `Slide ${activeIndex + 1} of ${slides.length}: ${stripSoldOutTag(active.name)}`
       );
     }
-  }, [activeIndex, onActiveChange, slides]);
+  }, [activeIndex, slides]);
 
   useEffect(() => {
     if (slides.length <= 1 || isPaused) return;
@@ -125,8 +121,6 @@ export function FeaturedEventsSlider({
       onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {

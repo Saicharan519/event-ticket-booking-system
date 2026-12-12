@@ -17,9 +17,9 @@ export default {
           subtle: '#6B7280',
         },
         marquee: {
-          DEFAULT: '#E53E4A',
-          hover: '#CC2E3A',
-          soft: '#FDECEF',
+          DEFAULT: '#D84755',
+          hover: '#BD3545',
+          soft: '#FCEBED',
         },
         hairline: '#E4E7EE',
         status: {
@@ -39,7 +39,7 @@ export default {
         card: '0 1px 2px rgba(15, 20, 32, 0.04), 0 4px 14px rgba(15, 20, 32, 0.06)',
         'card-hover':
           '0 6px 18px rgba(15, 20, 32, 0.08), 0 16px 36px rgba(15, 20, 32, 0.10)',
-        glow: '0 6px 20px rgba(229, 62, 74, 0.28)',
+        glow: '0 6px 20px rgba(216, 71, 85, 0.22)',
         glass: '0 8px 30px rgba(15, 20, 32, 0.12)',
       },
     },

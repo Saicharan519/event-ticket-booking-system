@@ -88,11 +88,11 @@ export function LandingPage() {
       <section className="relative overflow-hidden bg-ink text-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-marquee/20 blur-3xl"
+          className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-marquee/14 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full bg-indigo-500/15 blur-3xl"
+          className="pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full bg-slate-300/10 blur-3xl"
         />
 
         <div className="relative mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-12 px-4 py-14 sm:px-8 lg:grid-cols-12 lg:px-12 lg:py-20">

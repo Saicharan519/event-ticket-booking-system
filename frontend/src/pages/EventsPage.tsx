@@ -88,7 +88,6 @@ export function EventsPage() {
     category: initialCategory,
   });
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('all');
-  const [activeFeaturedId, setActiveFeaturedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
@@ -193,19 +192,8 @@ export function EventsPage() {
     } else if (quickFilter === 'under999') {
       list = list.filter((e) => Number.parseFloat(e.price) <= 999);
     }
-    if (
-      !hasActiveFilters(appliedFilters) &&
-      quickFilter === 'all' &&
-      activeFeaturedId &&
-      list.length > 1
-    ) {
-      const idx = list.findIndex((e) => e.id === activeFeaturedId);
-      if (idx === 0) {
-        return [...list.slice(1), list[0]];
-      }
-    }
     return list;
-  }, [events, quickFilter, appliedFilters, activeFeaturedId]);
+  }, [events, quickFilter]);
 
   const cityCounts = useMemo(() => {
     const map = new Map<string, number>();
@@ -228,7 +216,6 @@ export function EventsPage() {
         <FeaturedEventsSlider
           events={featuredSlides}
           onBook={setSelectedEvent}
-          onActiveChange={setActiveFeaturedId}
         />
       ) : (
         <section className="bg-ink text-white">

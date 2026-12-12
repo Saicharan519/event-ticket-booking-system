@@ -22,12 +22,12 @@ interface BookTicketModalProps {
 }
 
 const STAMP_PARTICLES = [
-  { x: -34, y: -24, color: '#E53E4A' },
+  { x: -34, y: -24, color: '#D84755' },
   { x: 34, y: -22, color: '#0F766E' },
   { x: -42, y: 6, color: '#F59E0B' },
   { x: 42, y: 4, color: '#3B82F6' },
   { x: -20, y: -34, color: '#0F766E' },
-  { x: 22, y: -32, color: '#E53E4A' },
+  { x: 22, y: -32, color: '#D84755' },
 ];
 
 export function BookTicketModal({
