@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { MyBookingsPage } from '../src/pages/MyBookingsPage';
 import { AdminEventsPage } from '../src/pages/AdminEventsPage';
+import { ToastProvider } from '../src/context/ToastContext';
 import { formatCurrency } from '../src/utils/format';
 import type { BookingItem, EventItem } from '../src/types';
 
@@ -100,9 +101,11 @@ describe('MyBookingsPage (INR & Tabs)', () => {
     );
 
     render(
-      <MemoryRouter>
-        <MyBookingsPage />
-      </MemoryRouter>
+      <ToastProvider>
+        <MemoryRouter>
+          <MyBookingsPage />
+        </MemoryRouter>
+      </ToastProvider>
     );
 
     expect(await screen.findByText(formatCurrency(2000))).toBeInTheDocument();
@@ -145,9 +148,11 @@ describe('MyBookingsPage (INR & Tabs)', () => {
       );
 
     render(
-      <MemoryRouter>
-        <MyBookingsPage />
-      </MemoryRouter>
+      <ToastProvider>
+        <MemoryRouter>
+          <MyBookingsPage />
+        </MemoryRouter>
+      </ToastProvider>
     );
 
     await user.click(await screen.findByRole('button', { name: /cancel booking/i }));
@@ -190,22 +195,24 @@ describe('AdminEventsPage (Location & Inventory)', () => {
       );
 
     render(
-      <MemoryRouter>
-        <AdminEventsPage />
-      </MemoryRouter>
+      <ToastProvider>
+        <MemoryRouter>
+          <AdminEventsPage />
+        </MemoryRouter>
+      </ToastProvider>
     );
 
-    expect(await screen.findByText('Rock Live')).toBeInTheDocument();
-    expect(screen.getByText('Mumbai, Maharashtra')).toBeInTheDocument();
+    expect(await screen.findAllByText('Rock Live')).not.toHaveLength(0);
+    expect(screen.getAllByText('Mumbai, Maharashtra')).not.toHaveLength(0);
 
     // Open Edit modal -> availableSeats must NOT exist
-    await user.click(screen.getByRole('button', { name: /edit/i }));
+    await user.click(screen.getAllByRole('button', { name: /edit/i })[0]);
     expect(screen.getByRole('heading', { name: /edit event/i })).toBeInTheDocument();
     expect(screen.queryByLabelText(/available seats/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^cancel$/i }));
 
     // Open Add Seats modal -> click +50 quick chip and confirm
-    await user.click(screen.getByRole('button', { name: /add seats/i }));
+    await user.click(screen.getAllByRole('button', { name: /add seats/i })[0]);
     await user.click(screen.getByRole('button', { name: '+50' }));
     await user.click(screen.getByRole('button', { name: /confirm add seats/i }));
 

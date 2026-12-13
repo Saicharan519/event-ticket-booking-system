@@ -26,35 +26,35 @@ const BENTO_CATEGORIES: Array<{
     category: 'CONCERT',
     title: 'Concerts & indie tours',
     subtitle: 'Open-air festivals, acoustic nights, and arena headliners',
-    poster: '/posters/concert.jpg',
+    poster: '/posters/events/indie-echoes.webp',
     span: 'md:col-span-7',
   },
   {
     category: 'SPORTS',
     title: 'Stadium sports',
     subtitle: 'Floodlit cricket clashes and championship finals',
-    poster: '/posters/sports.jpg',
+    poster: '/posters/events/mumbai-night-t20.webp',
     span: 'md:col-span-5',
   },
   {
     category: 'CONFERENCE',
     title: 'Tech & design summits',
     subtitle: 'Engineering conferences, workshops, and keynote rooms',
-    poster: '/posters/conference.jpg',
+    poster: '/posters/events/typescript-summit.webp',
     span: 'md:col-span-4',
   },
   {
     category: 'THEATRE',
     title: 'Theatre & storytelling',
     subtitle: 'Classic auditorium drama and contemporary stage plays',
-    poster: '/posters/theatre.jpg',
+    poster: '/posters/events/dastangoi.webp',
     span: 'md:col-span-4',
   },
   {
     category: 'OTHER',
     title: 'Comedy & culture',
     subtitle: 'Intimate stand-up sets and weekend cultural evenings',
-    poster: '/posters/other.jpg',
+    poster: '/posters/events/standup-gala.webp',
     span: 'md:col-span-4',
   },
 ];
@@ -180,7 +180,7 @@ export function LandingPage() {
                 >
                   <div className="aspect-[16/10] w-full overflow-hidden">
                     <img
-                      src="/posters/sports.jpg"
+                      src="/posters/events/deccan-t20.webp"
                       alt="Floodlit cricket stadium"
                       className="h-full w-full object-cover"
                     />
@@ -207,7 +207,7 @@ export function LandingPage() {
                 >
                   <div className="relative aspect-[16/10] w-full overflow-hidden">
                     <img
-                      src="/posters/concert.jpg"
+                      src="/posters/events/indie-echoes.webp"
                       alt="Live music festival stage"
                       className="h-full w-full object-cover"
                     />

@@ -26,7 +26,7 @@ describe('Frontend Auth & Route Protection', () => {
     expect(
       await screen.findByRole('heading', { name: /book india's best/i })
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /get started free/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /explore upcoming events/i })).toBeInTheDocument();
   });
 
   it('redirects unauthenticated users from /events to /login', async () => {
@@ -46,7 +46,7 @@ describe('Frontend Auth & Route Protection', () => {
     renderAt('/login');
 
     await user.type(screen.getByLabelText(/email/i), 'alice@example.com');
-    await user.type(screen.getByLabelText(/password/i), 'WrongPass123!');
+    await user.type(screen.getByLabelText(/^password$/i), 'WrongPass123!');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
     expect(await screen.findByText(/invalid email or password/i)).toBeInTheDocument();

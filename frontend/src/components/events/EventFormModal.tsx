@@ -91,8 +91,14 @@ export function EventFormModal({
     }
 
     const trimmedPoster = posterUrl.trim();
-    if (trimmedPoster && !trimmedPoster.startsWith('https://')) {
-      setError('Poster URL must start with https:// (or leave blank).');
+    if (
+      trimmedPoster &&
+      !trimmedPoster.startsWith('https://') &&
+      !/^\/posters\/events\/[a-z0-9-]+\.webp$/i.test(trimmedPoster)
+    ) {
+      setError(
+        'Use an https:// poster URL or a local /posters/events/*.webp path.'
+      );
       return;
     }
 
@@ -268,11 +274,11 @@ export function EventFormModal({
         <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-3">
           <div className="sm:col-span-2">
             <Input
-              label="Poster URL (optional)"
-              type="url"
+              label="Poster URL or local path (optional)"
+              type="text"
               value={posterUrl}
               onChange={(e) => setPosterUrl(e.target.value)}
-              placeholder="https://images.example.com/poster.jpg"
+              placeholder="/posters/events/event-name.webp or https://…"
             />
           </div>
           <div className="space-y-1">

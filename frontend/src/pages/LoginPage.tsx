@@ -44,7 +44,7 @@ export function LoginPage() {
       {/* Full-height photographic stage panel */}
       <section className="relative hidden overflow-hidden bg-ink lg:col-span-6 lg:block">
         <img
-          src="/posters/concert.jpg"
+          src="/posters/events/indie-echoes.webp"
           alt="Live music stage in India"
           className="ep-ken-burns h-full w-full object-cover opacity-80"
         />

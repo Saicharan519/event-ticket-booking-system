@@ -17,11 +17,11 @@ interface EventPosterProps {
 }
 
 const DEFAULT_POSTERS: Record<EventCategory, string> = {
-  CONCERT: '/posters/concert.jpg',
-  CONFERENCE: '/posters/conference.jpg',
-  SPORTS: '/posters/sports.jpg',
-  THEATRE: '/posters/theatre.jpg',
-  OTHER: '/posters/other.jpg',
+  CONCERT: '/posters/events/indie-echoes.webp',
+  CONFERENCE: '/posters/events/typescript-summit.webp',
+  SPORTS: '/posters/events/deccan-t20.webp',
+  THEATRE: '/posters/events/dastangoi.webp',
+  OTHER: '/posters/events/standup-gala.webp',
 };
 
 const categoryArtwork: Record<

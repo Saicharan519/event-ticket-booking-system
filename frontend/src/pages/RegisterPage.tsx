@@ -58,7 +58,7 @@ export function RegisterPage() {
     <main className="grid min-h-[calc(100vh-4rem)] grid-cols-1 bg-surface lg:grid-cols-12">
       <section className="relative hidden overflow-hidden bg-ink lg:col-span-6 lg:block">
         <img
-          src="/posters/theatre.jpg"
+          src="/posters/events/dastangoi.webp"
           alt="Stage theatre lighting"
           className="ep-ken-burns h-full w-full object-cover opacity-80"
         />

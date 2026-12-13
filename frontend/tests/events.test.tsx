@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { EventsPage } from '../src/pages/EventsPage';
 import { CityProvider } from '../src/context/CityContext';
+import { ToastProvider } from '../src/context/ToastContext';
 import { formatCurrency } from '../src/utils/format';
 import type { EventItem } from '../src/types';
 
@@ -31,11 +32,13 @@ function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
 function renderEventsPage() {
   localStorage.setItem('eventpass_token', 'fake.token');
   return render(
-    <MemoryRouter>
-      <CityProvider>
-        <EventsPage />
-      </CityProvider>
-    </MemoryRouter>
+    <ToastProvider>
+      <MemoryRouter>
+        <CityProvider>
+          <EventsPage />
+        </CityProvider>
+      </MemoryRouter>
+    </ToastProvider>
   );
 }
 
@@ -188,14 +191,14 @@ describe('EventsPage & Booking Flow (INR & Location)', () => {
     await user.click(screen.getByRole('button', { name: /next featured event/i }));
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Bengaluru Tech Gala' })
+      await screen.findByRole('heading', { level: 1, name: 'Bengaluru Tech Gala' })
     ).toBeInTheDocument();
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /previous featured event/i }));
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Mumbai Symphony Live' })
+      await screen.findByRole('heading', { level: 1, name: 'Mumbai Symphony Live' })
     ).toBeInTheDocument();
   });
 });

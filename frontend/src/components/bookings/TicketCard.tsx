@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, MapPin, QrCode, Ticket } from 'lucide-react';
 import type { BookingItem } from '../../types';
@@ -17,7 +18,8 @@ interface TicketCardProps {
   onCancel: (booking: BookingItem) => void;
 }
 
-export function TicketCard({ booking, onCancel }: TicketCardProps) {
+export const TicketCard = forwardRef<HTMLElement, TicketCardProps>(
+  function TicketCard({ booking, onCancel }, ref) {
   const isConfirmed = booking.status === 'CONFIRMED';
   const isRemoved = Boolean(booking.event.deletedAt);
   const isPast = isEventPast(booking.event.eventDate);
@@ -29,6 +31,7 @@ export function TicketCard({ booking, onCancel }: TicketCardProps) {
 
   return (
     <motion.article
+      ref={ref}
       layout
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
@@ -145,4 +148,5 @@ export function TicketCard({ booking, onCancel }: TicketCardProps) {
       </div>
     </motion.article>
   );
-}
+  }
+);

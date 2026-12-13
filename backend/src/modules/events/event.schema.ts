@@ -34,6 +34,7 @@ const posterUrlSchema = z
   .refine(
     (val) => {
       if (val === '') return true;
+      if (/^\/posters\/events\/[a-z0-9-]+\.webp$/i.test(val)) return true;
       try {
         const parsed = new URL(val);
         return parsed.protocol === 'https:';
@@ -41,7 +42,7 @@ const posterUrlSchema = z
         return false;
       }
     },
-    'Poster URL must be a valid https:// URL'
+    'Poster must be an https:// URL or a local /posters/events/*.webp path'
   )
   .transform((val) => (val === '' ? null : val));
 
