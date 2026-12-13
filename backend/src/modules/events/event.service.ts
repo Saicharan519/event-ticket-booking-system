@@ -16,6 +16,7 @@ export interface EventDto {
   state: string;
   country: string;
   posterUrl: string | null;
+  description: string | null;
   category: string;
   eventDate: string;
   price: string;
@@ -34,6 +35,7 @@ export function toEventDto(event: Event): EventDto {
     state: event.state,
     country: event.country,
     posterUrl: event.posterUrl,
+    description: event.description,
     category: event.category,
     eventDate: event.eventDate.toISOString(),
     price: event.price.toFixed(2),
@@ -57,6 +59,7 @@ export class EventService {
           state: input.state,
           country: input.country ?? 'India',
           posterUrl: input.posterUrl ?? null,
+          description: input.description ?? null,
           category: input.category,
           eventDate: input.eventDate,
           price: new Prisma.Decimal(input.price.toFixed(2)),
@@ -171,6 +174,7 @@ export class EventService {
             ...(input.state !== undefined ? { state: input.state } : {}),
             ...(input.country !== undefined ? { country: input.country } : {}),
             ...(input.posterUrl !== undefined ? { posterUrl: input.posterUrl } : {}),
+            ...(input.description !== undefined ? { description: input.description } : {}),
             ...(input.category !== undefined ? { category: input.category } : {}),
             ...(input.eventDate !== undefined ? { eventDate: input.eventDate } : {}),
             ...(input.price !== undefined

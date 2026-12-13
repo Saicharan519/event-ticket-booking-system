@@ -48,6 +48,7 @@ model Event {
   state          String        @db.VarChar(100)
   country        String        @default("India") @db.VarChar(100)
   posterUrl      String?       @map("poster_url") @db.VarChar(500)
+  description    String?       @db.Text
   category       EventCategory
   eventDate      DateTime      @map("event_date") @db.Timestamptz(6)
   price          Decimal       @db.Decimal(10, 2)

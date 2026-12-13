@@ -158,7 +158,7 @@ export function MyBookingsPage() {
               ? 'No bookings yet'
               : `No ${activeTab.toLowerCase()} bookings`
           }
-          description="Explore upcoming live events across India to reserve your seats."
+          description="Explore upcoming live events across India and book your tickets."
           action={
             <Link to="/events">
               <Button>Browse events</Button>

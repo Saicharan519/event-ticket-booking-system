@@ -75,7 +75,7 @@ export function BookTicketModal({
       return;
     }
     if (tickets > event.availableSeats) {
-      setError(`Only ${event.availableSeats} seats available.`);
+      setError(`Only ${event.availableSeats} tickets available.`);
       return;
     }
 
@@ -143,7 +143,7 @@ export function BookTicketModal({
               </motion.span>
             </div>
             <h3 className="mt-3 text-lg font-bold text-ink">
-              Seats reserved for {displayTitle}
+              Tickets booked for {displayTitle}
             </h3>
             <p className="mt-1 text-xs text-ink-muted">
               Booking ID{' '}
@@ -220,8 +220,8 @@ export function BookTicketModal({
                   }`}
                 >
                   {lowSeats
-                    ? `Only ${event.availableSeats} left`
-                    : `${event.availableSeats} left`}
+                    ? `Only ${event.availableSeats} tickets left`
+                    : `${event.availableSeats} tickets left`}
                 </span>
               </div>
             </div>
@@ -277,7 +277,7 @@ export function BookTicketModal({
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 </Button>
                 <span className="ml-2 text-xs text-ink-muted">
-                  Up to {event.availableSeats}
+                  Up to {event.availableSeats} tickets
                 </span>
               </div>
             </div>
@@ -307,7 +307,7 @@ export function BookTicketModal({
                 onClick={onClose}
                 className="text-xs font-semibold text-marquee hover:text-marquee-hover"
               >
-                Pick seats instead
+                View event details
               </Link>
               <div className="flex gap-2">
                 <Button type="button" variant="secondary" onClick={onClose}>

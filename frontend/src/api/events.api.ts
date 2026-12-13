@@ -20,6 +20,7 @@ export interface CreateEventPayload {
   state: string;
   country: string;
   posterUrl?: string | null;
+  description?: string | null;
   category: EventCategory;
   eventDate: string;
   price: number;
@@ -34,6 +35,7 @@ export interface UpdateEventPayload {
   state?: string;
   country?: string;
   posterUrl?: string | null;
+  description?: string | null;
   category?: EventCategory;
   eventDate?: string;
   price?: number;

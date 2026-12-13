@@ -26,7 +26,7 @@ import { EventPoster } from '../components/common/EventPoster';
 import { EmptyState } from '../components/common/EmptyState';
 import { Modal } from '../components/common/Modal';
 import { Skeleton } from '../components/common/Skeleton';
-import { SeatGrid } from '../components/events/SeatGrid';
+import { TicketQuantitySelector } from '../components/events/TicketQuantitySelector';
 import { BookingSummary } from '../components/events/BookingSummary';
 
 const STAMP_PARTICLES = [
@@ -38,6 +38,25 @@ const STAMP_PARTICLES = [
   { x: 26, y: -36, color: '#D84755' },
 ];
 
+function getAboutCopy(event: EventItem): string {
+  if (event.description?.trim()) return event.description.trim();
+
+  const categoryCopy: Record<EventItem['category'], string> = {
+    CONCERT:
+      'Join other music fans for a live performance. The organizer has not added a full program or performer details yet, so check this page for updates before the event.',
+    CONFERENCE:
+      'Spend time learning and exchanging ideas with people interested in this field. Speaker details and the session schedule have not been added yet; check organizer updates before making travel plans.',
+    SPORTS:
+      'Experience the match live with fellow supporters. Fixture details and match-day entry guidance have not been added to this listing yet, so check organizer updates before travelling.',
+    THEATRE:
+      'Enjoy a live stage performance in a shared theatre setting. The program and any language or entry guidance have not been added yet; check for organizer updates closer to the date.',
+    OTHER:
+      'A live event hosted at the venue shown below. The organizer has not added a full program or entry guidance yet, so check this page for updates before the event.',
+  };
+
+  return `${event.name} takes place at ${event.venue} in ${event.city}. ${categoryCopy[event.category]}`;
+}
+
 export function EventDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
@@ -48,7 +67,7 @@ export function EventDetailsPage() {
   const [event, setEvent] = useState<EventItem | null>(stateEvent);
   const [loading, setLoading] = useState(!stateEvent);
   const [error, setError] = useState<string | null>(null);
-  const [selectedSeats, setSelectedSeats] = useState<string[]>(['A1']);
+  const [ticketCount, setTicketCount] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<BookingItem | null>(
     null
@@ -64,8 +83,12 @@ export function EventDetailsPage() {
       setEvent(found);
       if (!found) {
         setError('This event could not be found or is no longer upcoming.');
-      } else if (found.availableSeats === 0) {
-        setSelectedSeats([]);
+      } else {
+        setTicketCount((current) =>
+          found.availableSeats === 0
+            ? 0
+            : Math.min(Math.max(1, current), found.availableSeats)
+        );
       }
     } catch (err) {
       setError(
@@ -80,19 +103,11 @@ export function EventDetailsPage() {
     void fetchEvent();
   }, [fetchEvent]);
 
-  const handleToggleSeat = (seatId: string) => {
-    setSelectedSeats((prev) =>
-      prev.includes(seatId)
-        ? prev.filter((s) => s !== seatId)
-        : [...prev, seatId]
-    );
-  };
-
   const handleConfirmBooking = async () => {
-    if (!event || selectedSeats.length < 1) return;
+    if (!event || ticketCount < 1 || ticketCount > event.availableSeats) return;
     setSubmitting(true);
     try {
-      const res = await bookTicketsApi(event.id, selectedSeats.length);
+      const res = await bookTicketsApi(event.id, ticketCount);
       setConfirmedBooking(res.booking);
       showToast(
         `Confirmed ${res.booking.ticketCount} ticket${
@@ -100,7 +115,7 @@ export function EventDetailsPage() {
         } for ${stripSoldOutTag(event.name)}!`,
         'success'
       );
-      setSelectedSeats([]);
+      setTicketCount(0);
       void fetchEvent();
     } catch (err) {
       if (err instanceof ApiError) {
@@ -211,38 +226,16 @@ export function EventDetailsPage() {
       {/* Main content + Sticky checkout summary */}
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-8">
-          {/* Interactive Seat Selection */}
-          <section className="rounded-card border border-hairline bg-surface p-6 shadow-card">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-xl font-bold text-ink">Select your seats</h2>
-                <p className="mt-0.5 text-sm text-ink-muted">
-                  Tap seats below to pick how many tickets to reserve.
-                </p>
-              </div>
-              {selectedSeats.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedSeats([])}
-                  className="text-xs font-semibold text-marquee hover:text-marquee-hover"
-                >
-                  Clear selection
-                </button>
-              )}
-            </div>
-
-            <SeatGrid
-              availableSeats={event.availableSeats}
-              selectedSeats={selectedSeats}
-              onToggleSeat={handleToggleSeat}
-              disabled={soldOut || started}
-            />
-          </section>
-
           {/* Event Info */}
           <section className="rounded-card border border-hairline bg-surface p-6 shadow-card">
             <h2 className="text-xl font-bold text-ink">About this event</h2>
-            <dl className="mt-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+            <p className="mt-3 max-w-3xl whitespace-pre-line text-sm leading-7 text-ink-muted">
+              {getAboutCopy(event)}
+            </p>
+            <h3 className="mt-6 text-sm font-bold uppercase tracking-wide text-ink-muted">
+              Event details
+            </h3>
+            <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
               <div className="rounded-xl bg-canvas p-3.5">
                 <dt className="text-xs text-ink-muted">Venue</dt>
                 <dd className="mt-1 font-semibold text-ink">{event.venue}</dd>
@@ -260,15 +253,40 @@ export function EventDetailsPage() {
                 </dd>
               </div>
               <div className="rounded-xl bg-canvas p-3.5">
+                <dt className="text-xs text-ink-muted">Event type</dt>
+                <dd className="mt-1 font-semibold text-ink">
+                  {event.category.charAt(0) + event.category.slice(1).toLowerCase()}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-canvas p-3.5">
+                <dt className="text-xs text-ink-muted">Ticket price</dt>
+                <dd className="mt-1 font-semibold text-ink">
+                  {formatCurrency(event.price)} per ticket
+                </dd>
+              </div>
+              <div className="rounded-xl bg-canvas p-3.5">
+                <dt className="text-xs text-ink-muted">Availability</dt>
+                <dd className="mt-1 font-semibold text-ink">
+                  {soldOut ? 'Sold out' : `${event.availableSeats} tickets available`}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-canvas p-3.5">
                 <dt className="text-xs text-ink-muted">Event reference</dt>
                 <dd className="mt-1 font-semibold text-ink">{event.eventCode}</dd>
               </div>
             </dl>
           </section>
 
-          {/* Booking guarantees */}
+          <TicketQuantitySelector
+            quantity={ticketCount}
+            availableTickets={event.availableSeats}
+            disabled={soldOut || started}
+            onChange={setTicketCount}
+          />
+
+          {/* Booking and event guidance */}
           <section className="rounded-card border border-hairline bg-surface p-6 shadow-card">
-            <h2 className="text-lg font-bold text-ink">Booking guarantees</h2>
+            <h2 className="text-lg font-bold text-ink">Before you book</h2>
             <ul className="mt-3 space-y-2.5 text-sm text-ink-muted">
               <li className="flex items-start gap-2.5">
                 <ShieldCheck
@@ -276,8 +294,8 @@ export function EventDetailsPage() {
                   aria-hidden="true"
                 />
                 <span>
-                  Seats are reserved the moment you confirm—simultaneous
-                  bookings can never oversell available inventory.
+                  Tickets are deducted from the shared inventory when you
+                  confirm, so simultaneous bookings cannot oversell the event.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
@@ -290,6 +308,27 @@ export function EventDetailsPage() {
                   booking, even if event pricing changes later.
                 </span>
               </li>
+              <li className="flex items-start gap-2.5">
+                <Calendar
+                  className="mt-0.5 h-4 w-4 shrink-0 text-status-open"
+                  aria-hidden="true"
+                />
+                <span>
+                  You can cancel your booking before the event starts. Cancelled
+                  tickets return to the available inventory.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <MapPin
+                  className="mt-0.5 h-4 w-4 shrink-0 text-status-open"
+                  aria-hidden="true"
+                />
+                <span>
+                  Venue entry rules, age guidance, accessibility information,
+                  and the final schedule are set by the organizer. Confirm those
+                  details before travelling.
+                </span>
+              </li>
             </ul>
           </section>
         </div>
@@ -298,8 +337,7 @@ export function EventDetailsPage() {
           <BookingSummary
             unitPrice={event.price}
             availableSeats={event.availableSeats}
-            selectedSeats={selectedSeats}
-            ticketCount={selectedSeats.length}
+            ticketCount={ticketCount}
             soldOut={soldOut}
             started={started}
             loading={submitting}

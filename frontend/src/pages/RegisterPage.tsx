@@ -69,7 +69,7 @@ export function RegisterPage() {
             Book in seconds. Keep every price locked in.
           </h2>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-200">
-            Create an account to reserve seats with real-time availability,
+            Create an account to book tickets with real-time availability,
             transparent ₹ pricing, and cancellation before any show starts.
           </p>
         </div>

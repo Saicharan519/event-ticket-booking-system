@@ -294,7 +294,7 @@ export function FeaturedEventsSlider({
                 <Badge tone="dark" pulse={!soldOut}>
                   {soldOut
                     ? 'Sold out'
-                    : `${current.availableSeats} seats available`}
+                    : `${current.availableSeats} tickets available`}
                 </Badge>
               </div>
             </div>

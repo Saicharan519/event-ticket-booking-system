@@ -48,7 +48,7 @@ These screenshots show the local development application. Demo event data is loa
 
 ### Event details and ticket quantity preview
 
-![EventPass event details page](docs/screenshots/04-event-details.png)
+![EventPass event details with a ticket quantity selector](docs/screenshots/04-event-details.png)
 
 ### My bookings
 

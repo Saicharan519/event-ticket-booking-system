@@ -80,6 +80,12 @@ export const createEventSchema = z.object({
     .max(100, 'Country must be at most 100 characters')
     .default('India'),
   posterUrl: posterUrlSchema.nullable().optional(),
+  description: z
+    .string()
+    .trim()
+    .max(5000, 'Description must be at most 5000 characters')
+    .nullable()
+    .optional(),
   category: eventCategorySchema,
   eventDate: z
     .string()
@@ -134,6 +140,12 @@ export const updateEventSchema = z
       .max(100, 'Country must be at most 100 characters')
       .optional(),
     posterUrl: posterUrlSchema.nullable().optional(),
+    description: z
+      .string()
+      .trim()
+      .max(5000, 'Description must be at most 5000 characters')
+      .nullable()
+      .optional(),
     category: eventCategorySchema.optional(),
     eventDate: z
       .string()

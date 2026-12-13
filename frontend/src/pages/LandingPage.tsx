@@ -154,7 +154,7 @@ export function LandingPage() {
             >
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-                Instant confirmed seats
+                Instant ticket confirmation
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
@@ -193,7 +193,7 @@ export function LandingPage() {
                       Deccan Premier T20 Clash
                     </p>
                     <p className="mt-1 text-xs font-semibold tabular-nums text-ink-muted">
-                      From ₹799 · 450 seats left
+                      From ₹799 · 450 tickets left
                     </p>
                   </div>
                 </motion.div>
@@ -382,10 +382,10 @@ export function LandingPage() {
             <span className="font-display text-xs font-bold text-marquee">02</span>
             <h3 className="mt-2 flex items-center gap-2 text-lg font-bold text-ink">
               <Ticket className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-              Instant confirmed seats
+              Instant ticket confirmation
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Simultaneous requests never oversell seats. Your ticket unit price
+              Simultaneous requests never oversell ticket inventory. Your ticket unit price
               is locked permanently at the moment you book.
             </p>
           </div>
@@ -398,7 +398,7 @@ export function LandingPage() {
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
               Change of plans? Cancel your own booking before the event starts
-              and your seats return to public inventory automatically.
+              and your tickets return to public inventory automatically.
             </p>
           </div>
         </div>

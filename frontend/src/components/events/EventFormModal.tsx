@@ -44,6 +44,7 @@ export function EventFormModal({
   const [stateName, setStateName] = useState('Maharashtra');
   const [country, setCountry] = useState('India');
   const [posterUrl, setPosterUrl] = useState('');
+  const [description, setDescription] = useState('');
   const [category, setCategory] = useState<EventCategory>('CONCERT');
   const [eventDate, setEventDate] = useState('');
   const [price, setPrice] = useState('');
@@ -62,6 +63,7 @@ export function EventFormModal({
       setStateName(editingEvent.state);
       setCountry(editingEvent.country);
       setPosterUrl(editingEvent.posterUrl ?? '');
+      setDescription(editingEvent.description ?? '');
       setCategory(editingEvent.category);
       setEventDate(toDatetimeLocalValue(editingEvent.eventDate));
       setPrice(editingEvent.price);
@@ -73,6 +75,7 @@ export function EventFormModal({
       setStateName('Maharashtra');
       setCountry('India');
       setPosterUrl('');
+      setDescription('');
       setCategory('CONCERT');
       setEventDate(toDatetimeLocalValue());
       setPrice('999.00');
@@ -116,6 +119,7 @@ export function EventFormModal({
           state: stateName.trim(),
           country: country.trim() || 'India',
           posterUrl: trimmedPoster || null,
+          description: description.trim() || null,
           category,
           eventDate: isoDate,
           price: parsedPrice,
@@ -136,6 +140,7 @@ export function EventFormModal({
           state: stateName.trim(),
           country: country.trim() || 'India',
           posterUrl: trimmedPoster || null,
+          description: description.trim() || null,
           category,
           eventDate: isoDate,
           price: parsedPrice,
@@ -250,6 +255,22 @@ export function EventFormModal({
             placeholder="India"
             required
           />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="event-description" className="block text-sm font-medium text-ink">
+            About the event
+          </label>
+          <textarea
+            id="event-description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            maxLength={5000}
+            rows={5}
+            placeholder="Describe what guests can expect. Add confirmed program, performer, or entry details when available."
+            className="block w-full resize-y rounded-lg border border-hairline bg-surface px-3.5 py-2.5 text-sm text-ink shadow-sm placeholder:text-ink-subtle focus:border-marquee focus:outline-none focus:ring-2 focus:ring-marquee/20"
+          />
+          <p className="text-right text-xs text-ink-subtle">{description.length}/5000</p>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

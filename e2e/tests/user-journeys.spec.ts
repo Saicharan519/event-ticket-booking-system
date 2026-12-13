@@ -142,7 +142,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
       page.getByRole('heading', { name: 'Booking confirmed' })
     ).toBeVisible();
     await page.getByRole('button', { name: 'Done' }).click();
-    await expect(card.getByText('Only 8 left')).toBeVisible();
+    await expect(card.getByText('Only 8 tickets left')).toBeVisible();
   });
 
   test('6. Booking cancellation restores seats and cleans up E2E events', async ({

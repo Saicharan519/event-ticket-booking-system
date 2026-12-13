@@ -42,8 +42,8 @@ export function EventCard({ event, index = 0, onBook }: EventCardProps) {
   const statusText = soldOut
     ? 'Sold out'
     : lowSeats
-      ? `Only ${event.availableSeats} left`
-      : `${event.availableSeats} seats left`;
+      ? `Only ${event.availableSeats} tickets left`
+      : `${event.availableSeats} tickets left`;
 
   const statusColor = soldOut
     ? 'text-status-closed'

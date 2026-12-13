@@ -49,6 +49,7 @@ export interface EventItem {
   state: string;
   country: string;
   posterUrl: string | null;
+  description?: string | null;
   category: EventCategory;
   eventDate: string;
   price: string;

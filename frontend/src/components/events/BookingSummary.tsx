@@ -5,7 +5,6 @@ import { Button } from '../common/Button';
 interface BookingSummaryProps {
   unitPrice: string;
   availableSeats: number;
-  selectedSeats: string[];
   ticketCount: number;
   soldOut: boolean;
   started: boolean;
@@ -16,7 +15,6 @@ interface BookingSummaryProps {
 export function BookingSummary({
   unitPrice,
   availableSeats,
-  selectedSeats,
   ticketCount,
   soldOut,
   started,
@@ -35,7 +33,7 @@ export function BookingSummary({
         <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">
           {formatCurrency(unitPrice)}
           <span className="ml-1.5 text-sm font-normal text-slate-300">
-            / seat
+            / ticket
           </span>
         </p>
       </div>
@@ -55,8 +53,8 @@ export function BookingSummary({
             {soldOut
               ? 'Sold out'
               : lowSeats
-                ? `Only ${availableSeats} seats left`
-                : `${availableSeats} seats available`}
+                ? `Only ${availableSeats} tickets left`
+                : `${availableSeats} tickets available`}
           </span>
         </div>
 
@@ -64,10 +62,10 @@ export function BookingSummary({
           <div className="flex items-center justify-between text-ink-muted">
             <span className="inline-flex items-center gap-1.5">
               <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
-              Selected seats
+              Ticket quantity
             </span>
             <span className="font-semibold text-ink">
-              {selectedSeats.length > 0 ? selectedSeats.join(', ') : 'None yet'}
+              {ticketCount}
             </span>
           </div>
           <div className="flex justify-between text-ink-muted">
@@ -97,7 +95,7 @@ export function BookingSummary({
             : soldOut
               ? 'Sold out'
               : ticketCount < 1
-                ? 'Select at least 1 seat'
+                ? 'Choose at least 1 ticket'
                 : `Confirm ${ticketCount} ticket${ticketCount === 1 ? '' : 's'} · ${formatCurrency(total)}`}
         </Button>
 

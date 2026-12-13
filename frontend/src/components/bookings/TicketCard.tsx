@@ -106,7 +106,7 @@ export const TicketCard = forwardRef<HTMLElement, TicketCardProps>(
           </p>
         ) : !isConfirmed ? (
           <p className="rounded-lg bg-status-closed-soft px-3 py-1.5 text-xs text-status-closed">
-            This booking was cancelled and your seats were returned to
+            This booking was cancelled and your tickets were returned to
             availability.
           </p>
         ) : null}
