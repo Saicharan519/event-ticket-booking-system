@@ -12,7 +12,7 @@
 | Frontend component tests | `cd frontend && npm test` | Passed; 14/14 tests in 3 files |
 | Backend production build | `cd backend && npm run build` | Passed; TypeScript compilation succeeded |
 | Backend integration and concurrency tests | `cd backend && npm run test:coverage` | Passed; 46/46 tests in 4 files |
-| Backend coverage | v8 coverage from the command above | 93.30% statements/lines, 79.69% branches, 98.18% functions |
+| Backend coverage | v8 coverage from the command above | 93.39% statements/lines, 79.39% branches, 98.18% functions |
 | Playwright end-to-end tests | `cd e2e && npm run test:e2e` | Passed; 6/6 Chromium journeys |
 
 ## Coverage of important behavior
@@ -29,6 +29,8 @@ The backend integration suite uses PostgreSQL and verifies:
 The frontend component suite covers authentication and route protection, event search and carousel navigation, booking totals and confirmation, booking history/cancellation, and admin inventory flows.
 
 The Playwright suite covers six user journeys: admin event management; registration and login; event search; sold-out handling; a successful booking; and cancellation with inventory restoration and test-event cleanup.
+
+All three test suites were rerun after the event-description and ticket-quantity-selector changes. The customer-facing availability wording assertions were updated to match the ticket-count interface; all suites passed on the rerun.
 
 ## Test harness notes
 

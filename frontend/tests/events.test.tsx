@@ -164,7 +164,7 @@ describe('EventsPage & Booking Flow (INR & Location)', () => {
 
     expect(await screen.findByRole('heading', { name: /booking confirmed/i })).toBeInTheDocument();
     expect(screen.getByText('b-confirm-1')).toBeInTheDocument();
-    expect(await screen.findByText(/only 7 left/i)).toBeInTheDocument();
+    expect(await screen.findByText(/only 7 tickets left/i)).toBeInTheDocument();
   });
 
   it('cycles featured events in the slider using next and previous controls', async () => {

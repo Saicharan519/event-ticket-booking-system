@@ -174,7 +174,7 @@ The browser suite covers admin event management, registration and login, event s
 
 ## Verification
 
-Latest recorded checks on 2026-12-13: backend integration tests `46/46`, frontend component tests `14/14`, Playwright journeys `6/6`, frontend typecheck and production build passed, and backend production build passed. Backend coverage was 93.30% for statements/lines, 79.69% for branches, and 98.18% for functions. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md) for the commands and details.
+Latest checks rerun on 2026-12-13 after the event-description and ticket-quantity-selector changes: backend integration tests `46/46`, frontend component tests `14/14`, Playwright journeys `6/6`, frontend typecheck and production build passed, and backend production build passed. Backend coverage was 93.39% for statements/lines, 79.39% for branches, and 98.18% for functions. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md) for the commands and details.
 
 ## My AI Usage
 

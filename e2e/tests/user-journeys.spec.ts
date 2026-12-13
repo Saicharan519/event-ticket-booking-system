@@ -164,7 +164,7 @@ test.describe.serial('EventPass Core User Journeys (E2E - INR & Location)', () =
 
     await page.getByRole('link', { name: 'Events', exact: true }).click();
     const eventCard = page.locator('article', { hasText: testEventName });
-    await expect(eventCard.getByText('Only 10 left')).toBeVisible();
+    await expect(eventCard.getByText('Only 10 tickets left')).toBeVisible();
 
     // Admin cleanup
     await page.getByRole('button', { name: 'Log out' }).click();
